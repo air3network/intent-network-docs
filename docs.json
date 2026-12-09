@@ -50,7 +50,15 @@
             "pages": [
               "buyers/get-started",
               "buyers/connect-your-agent",
-              "buyers/buy-with-your-agent",
+              {
+                "group": "Buy with your agent",
+                "root": "buyers/buy-with-your-agent",
+                "expanded": true,
+                "pages": [
+                  "buyers/buy-directly",
+                  "buyers/buy-with-an-intent"
+                ]
+              },
               "buyers/revoke-an-agent"
             ]
           },

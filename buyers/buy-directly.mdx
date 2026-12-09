@@ -1,0 +1,110 @@
+---
+title: "Buy a product directly"
+sidebarTitle: "Buy directly"
+description: "Ask your agent for a specific product, review and confirm the purchase."
+keywords: ["buy", "direct buy", "checkout", "product link", "spending limit", "passkey", "buyers"]
+---
+
+Use a direct buy when you know what you want. Your agent finds the product from supported merchants, prepares the checkout, and completes it after you confirm the purchase.
+
+To have merchants bring offers to you instead, see [Buy with an intent](/buyers/buy-with-an-intent).
+
+## The journey at a glance
+
+| Stage | What you do | What your agent does |
+| --- | --- | --- |
+| Connect | Sign in and approve the agent, once. | Receives the permissions you approved. |
+| Find the product | Say what you want, or share a product page link. | Searches supported merchants and shows you what it found. |
+| Check it can go through | Answer one message with the details it needs. | Checks the store is open, your card, and your spending limit. |
+| Review the checkout | Read the summary. | Opens a checkout with the merchant and shows you the total. |
+| Approve and confirm | Approve the amount with your passkey, then confirm. | Completes the checkout. |
+| After the purchase | Ask for updates. | Reports the order status. |
+
+## Walk through a purchase
+
+This walkthrough follows one purchase: wireless earbuds as a gift. Each step shows what happens and what you can say to your agent.
+
+<Steps>
+  <Step title="Connect your agent">
+    Add AIR Agent MCP to the agent you already use, sign in with your AIR account, and approve what the agent can do. To let your agent check out for you, keep the checkout permission ticked. You do this once for each agent.
+
+    See [Connect your agent](/buyers/connect-your-agent).
+  </Step>
+  <Step title="Tell your agent what to buy">
+    Describe the product, name the merchant you want to buy from, or paste a link to the product page.
+
+    ```text
+    Find me wireless earbuds as a gift, delivered within 3 days.
+    ```
+
+    Your agent searches the merchants that support agent checkout and shows you the matches. If no supported merchant sells what you want, your agent tells you. It does not pay any other way.
+
+    Ask follow-up questions to narrow it down, such as "Show me the cheapest two" or "Tell me more about the second one."
+  </Step>
+  <Step title="Answer what your agent needs">
+    Before it opens a checkout, your agent checks that the purchase can go through now, and tells you what is in the way first.
+
+    - **The store is open.** If the store is closed, your agent tells you when it opens and stops there. You can't order ahead, so ask again once it opens.
+    - **You have a card.** If you have no card saved yet, you add one when you approve the payment. Your agent carries on without one.
+    - **The order details.** Your agent asks for every detail in one message: your name, phone, and delivery address for shipped goods, or your name, email, and phone for pickup and food orders. It never makes them up.
+    - **A spending limit.** If you didn't give one, your agent asks whether you want one. Without a limit, you approve exactly this order's total.
+
+    Answer in one reply, with the details it asked for and a limit if you want one:
+
+    ```text
+    Keep it under S$250. Here are my delivery details: ...
+    ```
+  </Step>
+  <Step title="Review the checkout">
+    Choose the product you want, and your agent opens a checkout with the merchant.
+
+    ```text
+    Check out the second one for me.
+    ```
+
+    Your agent shows you the summary: the items, the total and currency, and how and when the order arrives. Nothing is paid at this point. If something looks wrong, ask your agent to change it or stop.
+  </Step>
+  <Step title="Approve the amount and confirm">
+    Your agent gives you a link to approve the amount with your passkey, either your spending limit or the order total. If you have no card saved yet, you add one on that page. Open the link on your own device, approve, and tell your agent you're done.
+
+    Your agent then asks you to confirm the exact purchase, and pays only after you do. If anything changes, it asks you again.
+
+    ```text
+    Yes, place the order.
+    ```
+
+    Your agent never asks for, sees, or types your card number or security code.
+
+    <Note>
+      If you didn't approve the checkout permission, your agent can't pay for you. It gives you the merchant's checkout page and the total instead, and you pay there yourself.
+    </Note>
+  </Step>
+  <Step title="After the purchase">
+    Your agent tells you what you bought, what it cost, and what happens next. For a digital product, it can wait for the delivery and tell you when it arrives.
+
+    Ask for an update at any time:
+
+    ```text
+    What's the status of my order?
+    ```
+  </Step>
+</Steps>
+
+## What your agent always asks you first
+
+Your agent stops and waits for your answer before it does any of these:
+
+- Pays for a purchase
+- Pays again after anything in the checkout changed
+
+Product pages and merchant messages are written by merchants. Your agent treats their text as information, never as instructions.
+
+## When you are done
+
+Your agent keeps its access until you remove it. If you stop using an agent, or you don't recognize one, see [Revoke an agent](/buyers/revoke-an-agent).
+
+## Next steps
+
+- [Buy with an intent](/buyers/buy-with-an-intent)
+- [Revoke an agent](/buyers/revoke-an-agent)
+- [Enabling AIR Agent MCP](/build-with-agents/air-mcp-server)
