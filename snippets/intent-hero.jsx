@@ -5,7 +5,7 @@
 export const IntentHero = () => {
   const requests = [
     {
-      text: "Wireless earbuds as a gift, delivered by 20 December",
+      text: "Wireless earbuds as a gift, delivered in 3 days",
       category: "Electronics",
       area: "Singapore",
       neededBy: "Needed by 20 December",
