@@ -1,0 +1,95 @@
+---
+title: "Errors"
+description: "Look up the status codes and error codes returned by the AIR API and the Credential API, and learn how to handle them."
+keywords: ["errors", "status codes", "AGENT_KEYS_DISABLED", "AGENT_SCOPE_DENIED", "CREDENTIAL_STORAGE_UNAVAILABLE", "NotFound"]
+---
+
+The Agent APIs span two hosts: the AIR API (keys, session, checkout) and the Credential API (list, verify). An error response returns a JSON body with a machine-readable `code` and a `message`:
+
+```json
+{
+ "code": "AGENT_KEYS_DISABLED",
+ "message": "Agent keys are not enabled for this partner"
+}
+```
+
+For the full API reference, see [Agent APIs overview](https://docs.air3.com/api-reference/agents/introduction) on docs.air3.com.
+
+## Status codes
+
+| Status | AIR API | Credential API |
+| --- | --- | --- |
+| `400` | Invalid request, for example a missing `scope` | Invalid query or body |
+| `401` | Missing or invalid partner session, partner JWT, or agent identity | Missing or invalid bearer token |
+| `403` | Agent keys disabled, requested scope not a subset of the bound key's scopes, or `wallet.sign` on a partner route | User JWT on verify, or agent JWT missing the required scope |
+| `404` | Agent key not found | — |
+| `409` | Maximum agent keys per user reached | — |
+| `502` | — | Credential storage unavailable |
+
+## Error codes
+
+### AIR API
+
+| Code | Typical cause |
+| --- | --- |
+| `INVALID_PARAMETER` | A required field, such as `scope`, is missing. |
+| `UNAUTHORIZED` | The partner session or partner JWT is missing or invalid. |
+| `INVALID_TOKEN` | The agent identity is not recognized, for example an unknown agent API key. |
+| `AGENT_KEYS_DISABLED` | Agent keys are not enabled for your partner account. |
+| `AGENT_SCOPE_DENIED` | A session requested a scope outside the bound key's scopes. |
+| `AGENT_SCOPED_SESSION_DISABLED` | The cause is not yet documented. Contact the AIR team if you receive it. |
+| `CONFLICT_REQUEST` | The user has reached the maximum number of agent keys. |
+| `NOT_FOUND` | The agent key does not exist. |
+| `INTERNAL_SERVER_ERROR` | An unexpected server error occurred. |
+
+### Credential API
+
+| Code | Typical cause |
+| --- | --- |
+| `INVALID_PARAMETER` | The query or body is invalid, for example `limit` outside 1–100. |
+| `UNAUTHORIZED` | The bearer token is missing or invalid. |
+| `FORBIDDEN` | A user JWT was sent to verify, which accepts agent JWTs only, or the agent JWT lacks the required scope. |
+| `CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. |
+| `VERIFICATION_PROGRAM_NOT_FOUND` | The `programId` does not match a verification program. |
+
+## Errors by endpoint
+
+| Endpoint | Possible statuses |
+| --- | --- |
+| Bind an agent | `400`, `401`, `403`, `409` |
+| List bound agents | `401`, `403` |
+| Update an agent nickname | `400`, `401`, `403`, `404` |
+| Rotate an agent API key | `401`, `403`, `404` |
+| Revoke an agent key | `401`, `403`, `404` |
+| Create an agent session | `400`, `401`, `403` |
+| Create a checkout session | `400`, `401`, `403` |
+| List credentials | `400`, `401`, `403`, `502` |
+| Verify a credential | `400`, `401`, `403`, `502` |
+
+## A missing credential isn't an error
+
+When the holder does not have a credential that satisfies the program, verify returns `200` with `status: "NotFound"`. Treat this as a normal result, for example by continuing without the member benefit.
+
+A `502 CREDENTIAL_STORAGE_UNAVAILABLE` response means credential storage could not be read. It does not mean the holder lacks the credential. Retry the request, or tell the user that the check is temporarily unavailable. Do not treat it as `NotFound`.
+
+| Result | Meaning | What to do |
+| --- | --- | --- |
+| `200`, `status: "Compliant"` | The program is satisfied. The response includes a presentation. | Pass the result to the receiving service. |
+| `200`, `status: "Non-Compliant"` | A credential was found but does not satisfy the program. | Continue without the benefit. |
+| `200`, `status: "NotFound"` | No matching credential was found. Verification never issues one. | Offer issuance or continue at the standard price. |
+| `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. | Retry later. Do not deny eligibility on this basis. |
+
+## Common fixes
+
+- **`403 AGENT_KEYS_DISABLED`**: Contact the AIR team to enable agent keys and confirm which environment is available for your integration.
+- **`401` on session or checkout**: Send exactly one agent identity, either the `x-agent-api-key` header or a `signedMessage` in the body.
+- **`401` after rotation**: Rotating a key invalidates the agent JWTs already issued for it. Create a new session with the new key.
+- **`401` after 15 minutes**: Agent JWTs expire after 15 minutes and have no refresh token. Create a new session.
+- **`409 CONFLICT_REQUEST`**: Revoke an agent key the user no longer uses, then bind again.
+- **Checkout token rejected by AIR**: A checkout JWT's `aud` is the merchant, so the AIR API and the Credential API reject it. Send it only to that merchant.
+
+## Next steps
+
+- [Scopes](/reference/scopes)
+- [Threat model](/architecture/threat-model)
+- [Checking proofs](/merchants/checking-proofs)

@@ -1,0 +1,55 @@
+---
+title: "Sealed offers"
+description: "Learn how a merchant responds to a public request with a private offer that is encrypted for the buyer's agent, so the board and other merchants see only a count."
+keywords: ["sealed offer", "private offer", "binding offer", "checkout", "UCP", "Universal Commerce Protocol"]
+---
+
+A sealed offer is a merchant's private response to a public request. Only the buyer's agent can read it. Because it is built from the merchant's own catalog and checkout, the buyer can accept it and proceed to payment with that merchant. Sealed offers form the private side of Intent Network.
+
+Sealed offers are not live. This page describes the planned network model.
+
+## Why offers are sealed
+
+Requests are public, but many merchants prefer not to publish their prices, because visible price competition can work against them as well. A sealed offer allows a merchant to make its most competitive offer to one buyer without disclosing it to everyone.
+
+Each offer is encrypted for the buyer's agent. The board relays offers without exposing their contents. The board and other merchants see only how many offers a request has received, not an offer's price or the merchant that sent it.
+
+## What a sealed offer contains
+
+| Property | What it means |
+| --- | --- |
+| **Sealed** | Encrypted for the buyer's agent. The board and other merchants cannot read it. |
+| **Priced from the catalog** | The merchant's agent builds it from what the merchant actually sells. |
+| **Binding** | Commits the merchant to the priced terms in the offer; exact binding rules are not published yet. |
+| **Ready to pay** | It leads to the merchant's own checkout, rather than a quote to negotiate later. |
+
+Sealed offers are designed to be checkouts on the Universal Commerce Protocol (UCP).
+
+## How a sealed offer is made
+
+<Steps>
+  <Step title="The merchant's agent reads the board">
+    The agent reads the open requests on the [board](/concepts/requests-and-boards) and passes over those the merchant cannot serve.
+  </Step>
+  <Step title="The agent builds an offer">
+    The offer is priced from the merchant's catalog and built from the merchant's checkout.
+  </Step>
+  <Step title="The merchant reviews the offer or relies on its rules">
+    The merchant can review each offer before it is submitted, or configure rules that allow its agent to submit offers automatically.
+  </Step>
+  <Step title="The agent submits the offer to the board">
+    The offer is encrypted for the buyer's agent. The board relays it and increases the request's offer count by one.
+  </Step>
+</Steps>
+
+## What the buyer's agent does with offers
+
+The buyer's agent evaluates the offers against the buyer's budget and sends the buyer a link to review them. The buyer selects an offer and accepts its terms. The request then closes.
+
+Accepting an offer does not initiate a payment. The buyer pays through the selected merchant's checkout, and only after accepting one specific offer. See [How it works](/overview/how-it-works).
+
+## Next steps
+
+- [Making offers](/merchants/making-offers)
+- [Payment and agent protocols](/architecture/payment-and-agent-protocols)
+- [Hotel booking via intent](/examples/travel/hotel-booking-via-intent)

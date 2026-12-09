@@ -1,0 +1,56 @@
+---
+title: "Scopes"
+description: "Review the scopes an agent key can hold, what each one allows, and how sessions narrow them."
+keywords: ["scopes", "agent key", "credentials.read", "credentials.verify", "commerce.checkout", "openid", "wallet.sign"]
+---
+
+A scope restricts the operations a bound agent can request from AIR. You set the scopes when you bind the agent, and each session can request a subset of them.
+
+For the full API reference, see [Agent APIs overview](https://docs.air3.com/api-reference/agents/introduction) on docs.air3.com.
+
+## Agent scopes
+
+Bind an agent with a space-delimited `scope`. AIR adds `openid` automatically.
+
+| Scope | Allows | Used by |
+| --- | --- | --- |
+| `openid` | Added to every binding by AIR. | All sessions |
+| `credentials.read` | List the holder's credentials. | [List credentials](https://docs.air3.com/api-reference/agents/list-credentials) |
+| `credentials.verify` | Verify the holder's credentials against a program. | [Verify a credential](https://docs.air3.com/api-reference/agents/verify-credential-by-agent) |
+| `commerce.checkout` | Mint a merchant checkout token. | [Create a checkout session](https://docs.air3.com/api-reference/agents/create-checkout-session) |
+
+For example, this bind request asks for the read and verify scopes:
+
+```json
+{
+ "scope": "credentials.read credentials.verify",
+ "nickname": "Shopping agent"
+}
+```
+
+The bound key's scope is then `openid credentials.read credentials.verify`.
+
+## Rules
+
+- **A partner bind cannot include `wallet.sign`.** A request that includes it returns `403`. An identity binding does not grant wallet signing or spending authority.
+- **Sessions request a subset.** A session can request some or all of the bound scopes. Omit `scope` to receive all of them. Requesting a scope outside the bound set returns `403 AGENT_SCOPE_DENIED`.
+- **Scopes are fixed at bind time.** To add a scope, obtain the user's approval, bind a new key with the wider set, and revoke the old key.
+- **The checkout scope names a target, not a permission.** When you create a checkout session, the request `scope` names a supported merchant checkout target. The key must already hold `commerce.checkout`. The checkout JWT's `aud` is that merchant.
+
+## Explain scopes to the user
+
+Your application owns consent. Before you bind an agent, explain each scope to the user in plain language:
+
+| Scope | Tell the user the agent can |
+| --- | --- |
+| `credentials.read` | See which credentials they hold, such as issuer and credential type. |
+| `credentials.verify` | Check their credentials against a verification program and share the result, including any claims the program discloses. |
+| `commerce.checkout` | Start a checkout with a supported merchant, which receives their AIR Account address. |
+
+Request only the scopes the task requires. Permission to present a loyalty tier allows an agent to obtain a member quote, but it does not allow the agent to order or pay. Bind `commerce.checkout` only when the user wants the agent to start purchases.
+
+## Next steps
+
+- [Keys, scopes and tokens](/architecture/keys-scopes-tokens)
+- [User consent](/agent-builders/user-consent)
+- [Errors](/reference/errors)

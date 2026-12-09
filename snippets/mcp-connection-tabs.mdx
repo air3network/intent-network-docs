@@ -1,0 +1,56 @@
+<Tabs>
+ <Tab title="Cursor">
+ <Steps>
+ <Step title="Open MCP settings">
+ 1. Press <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on Windows) to open the command palette.
+ 2. Search for "Open MCP settings".
+ 3. Select **Add custom MCP**. Cursor opens the `mcp.json` file.
+ </Step>
+
+ <Step title="Configure the Intent Network MCP server">
+ Add the following entry to `mcp.json`:
+
+ ```json
+ {
+ "mcpServers": {
+ "IntentNetwork": {
+ "url": "https://docs.intentnetwork.io/mcp"
+ }
+ }
+ }
+ ```
+ </Step>
+
+ <Step title="Test the connection">
+ In Cursor's chat, ask "What tools do you have available?" Cursor lists the IntentNetwork MCP server among its available tools when the connection works.
+ </Step>
+ </Steps>
+
+ See the [Cursor documentation](https://docs.cursor.com/en/context/mcp#installing-mcp-servers) for more information.
+ </Tab>
+
+ <Tab title="VS Code">
+ <Steps>
+ <Step title="Create the MCP configuration file">
+ Create a `.vscode/mcp.json` file in your project root.
+ </Step>
+
+ <Step title="Configure the Intent Network MCP server">
+ Add the following entry to `.vscode/mcp.json`:
+
+ ```json
+ {
+ "servers": {
+ "IntentNetwork": {
+ "type": "http",
+ "url": "https://docs.intentnetwork.io/mcp"
+ }
+ }
+ }
+ ```
+ </Step>
+ </Steps>
+
+ See the [VS Code documentation](https://code.visualstudio.com/docs/copilot/chat/mcp-servers) for more information.
+ </Tab>
+</Tabs>

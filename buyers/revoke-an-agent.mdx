@@ -1,0 +1,61 @@
+---
+title: "Revoke an agent"
+description: "Review the agents that act for you in the AIR Agent Console, revoke the ones you no longer use, and remove the connection from your agent."
+keywords: ["revoke", "disconnect", "remove agent", "AIR Agent Console", "buyers", "manage agents"]
+---
+
+An agent keeps its access to your AIR account until you revoke it. You manage every agent from one place, the [AIR Agent Console](https://agents.air3.com).
+
+## When to revoke an agent
+
+Revoke an agent when:
+
+- You stop using it.
+- You don't recognize it.
+- You lose the device it runs on, or someone else may have access to it.
+- You connected the same agent again and no longer need the old connection.
+
+## Revoke an agent
+
+<Steps>
+  <Step title="Open the AIR Agent Console">
+    Go to [agents.air3.com](https://agents.air3.com) and sign in with your AIR account.
+  </Step>
+  <Step title="Find the agent">
+    Open your list of agents at [agents.air3.com/agents](https://agents.air3.com/agents). Each connection you approved appears as its own agent.
+
+    If two agents look alike, ask the agent you want to keep for its public key. The console shows the first and last six characters of each agent's key, so you can match them.
+  </Step>
+  <Step title="Revoke it">
+    Revoke the agent. From then on, AIR refuses requests from that agent.
+  </Step>
+  <Step title="Remove the connection from your agent">
+    In your agent's connector settings, remove or disconnect AIR Agent MCP. This stops the agent from trying to use a connection that no longer works.
+  </Step>
+</Steps>
+
+## What revoking does and does not do
+
+| Revoking an agent | |
+| --- | --- |
+| Stops new requests from that agent to AIR | Yes |
+| Affects your other agents | No. Each agent has its own connection. |
+| Reverses a completed purchase | No |
+| Recalls a proof you already shared | No. A merchant keeps what it already verified. |
+| Deletes your AIR account or credentials | No |
+
+## Connect again
+
+To use the agent again, connect it and approve it as you did the first time. See [Connect your agent](/buyers/connect-your-agent).
+
+Connecting an agent again creates a new agent in the console. The old one stays in your list until you revoke it. Your account has a limited number of agent slots, so revoke the agents you no longer use.
+
+## Deny a request instead
+
+You don't have to approve a request in the first place. When the console shows a request you did not start, or one that asks for more than you expect, deny it. Nothing is connected.
+
+## Next steps
+
+- [Trust model](/concepts/trust-model)
+- [Proofs and disclosure](/concepts/proofs-and-disclosure)
+- [FAQ](/reference/faq)

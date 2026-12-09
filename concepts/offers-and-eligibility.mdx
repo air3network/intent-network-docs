@@ -1,0 +1,79 @@
+---
+title: "Offers and eligibility"
+description: "Learn how a merchant uses a buyer's approved proofs to decide which price or benefit applies, and why the most suitable offer is not always the lowest-priced one."
+keywords: ["offers", "eligibility", "member price", "discount", "loyalty", "verification program"]
+---
+
+An offer is what a merchant is willing to provide to a specific buyer. Eligibility is the merchant's decision that the buyer qualifies for it.
+
+With AIR, a buyer's agent can present the buyer's approved proofs with a request. The merchant can then recognize a membership or status and return the benefit that applies under its own rules.
+
+## The same customer, the same coffee
+
+A customer asks their agent to buy a coffee. The list price is HK$40. The customer holds a gold membership credential that the merchant accepts, and gold members receive a 10% benefit.
+
+| | Without membership proof | With AIR Identity |
+| --- | --- | --- |
+| **What the merchant sees** | An unknown buyer | A verified gold member |
+| **Price** | HK$40 | HK$36 |
+
+The membership proof establishes eligibility for the offer. The user's permission sets the limits of the purchase. This pricing is illustrative, and eligibility and benefits remain subject to the merchant's terms.
+
+## Who is responsible for what
+
+| Part | Responsible party |
+| --- | --- |
+| Offer rules: the price, the benefit, and its terms | The merchant |
+| Which claims and issuers count toward eligibility | The merchant, configured in a verification program |
+| Approving which claims to share | The user |
+| Identity and credential verification | AIR |
+| Purchase and payment authority | The checkout and payment flow, approved separately |
+
+## How an eligible offer is made
+
+<Steps>
+ <Step title="The user approves identity access">
+ The user connects the chosen agent and approves access for the task.
+ </Step>
+ <Step title="The agent verifies eligibility">
+ The agent's backend runs the merchant's verification program for membership or tier evidence. It passes the result and the presentation in the format the merchant accepts.
+ </Step>
+ <Step title="The merchant applies the benefit">
+ The merchant checks the evidence and returns the eligible price or discount with its terms.
+ </Step>
+ <Step title="The user proceeds under the purchase rules">
+ Ordering and payment require their own approvals. Permission to verify membership does not, by itself, authorize spending.
+ </Step>
+</Steps>
+
+Request only the evidence the benefit requires. A gold-tier price requires proof of the tier, not the customer's full membership history.
+
+## A better offer is not always the lowest price
+
+The offer that best meets a buyer's requirements is not necessarily the cheapest. Consider a request for a skincare gift set with a budget of up to S$120:
+
+| Offer | Price | Extras | Outcome |
+| --- | --- | --- | --- |
+| Store A | S$120 | — | |
+| Store B | S$114 | — | |
+| Store C | S$120 | Gift wrapping | |
+| Store D | S$108 | Free next-day delivery and gift wrapping | Chosen |
+| Store E | S$95 | — | Dropped: past buyers report problems |
+
+The buyer selects the S$108 offer with free next-day delivery and gift wrapping. It is not the lowest price, but it offers the buyer the most value once the delivery date and confidence in the merchant are taken into account. Stores, prices, and outcomes are illustrative.
+
+Eligibility can improve the offers a buyer receives. A buyer who can show that they travel to the city every year and return to merchants that serve them well may be more valuable to a merchant than a first-time visitor. The buyer can present that fact without disclosing a name or full history.
+
+## Where the marketing budget goes
+
+Intent Network, which is not live, is designed to give merchants the opportunity to redirect acquisition spending into the offer itself: a lower price, a free upgrade, or a status match. In the planned model, offers on the network are binding, all-in, and ready to pay. See [Sealed offers](/concepts/sealed-offers).
+
+Beyond member prices, the same pattern allows a booking agent to request a member rate or an upgrade using accepted loyalty status. Preferences, such as seat choice, help the agent choose between options. Credentials establish eligibility for the benefit.
+
+For the AIR integration, see [Agentic Commerce](https://docs.air3.com/products/agents/offers-for-agents) on the AIR docs.
+
+## Next steps
+
+- [Requests and boards](/concepts/requests-and-boards)
+- [Making offers](/merchants/making-offers)
+- [Member-price coffee example](/examples/retail/member-price-coffee)

@@ -1,0 +1,91 @@
+---
+title: "Agent identity"
+description: "Learn how an agent receives a recognized identity, how it is bound to the user it represents, and what a receiving application can verify."
+keywords: ["agent identity", "agent binding", "agent key", "Agent Verify", "AIR Agent", "Know Your Agent"]
+---
+
+Every request on Intent Network originates from an agent. Before a merchant's agent prepares an offer, it needs to know which agent is making the request, which user that agent represents, and whether that user qualifies for the offer.
+
+AIR Agent addresses these questions by giving the agent a recognized identity and linking it, with the user's approval, to the user's AIR Account.
+
+## Three separate questions
+
+| Question | What supplies the answer |
+| --- | --- |
+| **Which agent is making the request?** | The agent identity. In the Agent APIs, this is a bound key and its authenticated session. |
+| **Which user does it represent, and what can it access?** | The link to the user's AIR Account, the user's consent, and the bound scopes. |
+| **Does the user qualify for this interaction?** | Credentials from accepted issuers, evaluated against the receiving application's verification rules. |
+
+These are separate decisions. Authenticating an agent does not establish the user's eligibility, and a verified membership does not authorize a purchase.
+
+## Customer proof, agent identity, and signed permission
+
+A user can connect several agents, such as a shopping agent, a travel agent, and a finance agent. The agent identity model brings together three distinct elements that a request can combine:
+
+- **A customer proof:** a credential-backed fact, such as a loyalty tier or KYC status.
+- **The agent's identity:** which agent is acting.
+- **A signed permission:** what the user allowed the agent to do.
+
+The receiving application decides what the proof makes available. A retailer might offer a gold member the member price. A bank might grant account access to a user with a confirmed KYC status.
+
+These elements describe the broader trust model. Today, the user's permission is expressed through the scopes bound to the agent's key. A customer proof does not independently authenticate the agent presenting it, and delegation credentials that a receiving application can verify on its own are not yet released.
+
+## The building blocks
+
+| Element | What it establishes |
+| --- | --- |
+| **AIR Account** | The user's identity and the credentials they hold. |
+| **Agent identity** | The agent performing the action. On its own, it does not show which user the agent represents. |
+| **Agent binding** | The link between the user's AIR Account and the agent. In the Agent APIs, this is an agent key bound to the user with a set of scopes. |
+| **User credential** | An issuer-signed claim about the user, such as membership or eligibility. |
+| **Verification** | Whether the user's credentials satisfy the receiving application's verification program. |
+| **Delegation credential** | **Not yet released.** A credential recording the authority the user grants the agent, with finer-grained scope and conditions. |
+
+The binding shows which user the agent represents. Its scopes restrict what the agent can request through AIR. A credential, such as a membership, supplies the evidence for a benefit decision.
+
+## How an agent authenticates
+
+An agent authenticates as its bound key in one of two ways:
+
+| Model | How it works | Suited to |
+| --- | --- | --- |
+| **API key** | AIR returns an agent API key once, at bind time. The agent backend sends it when creating a session. | Agent backends operated by a partner. |
+| **Agent-held P-256 key** | The agent registers a public key at bind time, then signs a timestamped message when creating a session. | Agents that manage their own keys, such as self-hosted runtimes. |
+
+In both models, the agent then receives a 15-minute session token limited to a subset of its bound scopes. See [Keys, scopes, and tokens](/architecture/keys-scopes-tokens).
+
+## From approval to decision
+
+<Steps>
+ <Step title="The user approves the agent">
+ The user approves identity access for a specific agent and the scopes it requests. The bind request has no approval screen of its own, so the application that binds the agent is responsible for obtaining consent. See [Delegation and mandates](/concepts/delegation-and-mandates).
+ </Step>
+ <Step title="The agent is bound">
+ The approved connection links the agent identity to the user's AIR Account, with only the approved scopes.
+ </Step>
+ <Step title="The receiving application defines the evidence it requires">
+ The receiving application, such as a merchant's agent, decides which claims and issuers it accepts and configures them in a verification program.
+ </Step>
+ <Step title="The agent runs the verification">
+ The agent's backend runs the program against the user's credentials. The result is `Compliant`, `Non-Compliant`, or `NotFound`, with a verifiable presentation when the result is compliant.
+ </Step>
+ <Step title="The application applies the result">
+ The application returns the benefit the user qualifies for, requests additional approval, or declines. A purchase follows its own checkout and payment steps.
+ </Step>
+</Steps>
+
+## Agent identity on Intent Network
+
+On the network, agent identity addresses one of the core trust questions: whether a real, consenting user is behind the agent. AIR calls this capability Agent Verify. It helps a merchant's agent distinguish a request made for a real buyer from automated price collection, without learning the buyer's name before checkout.
+
+Identity applies in both directions. In the planned network model, a merchant's agent also shows that it acts for a verified business by presenting merchant credentials. See [Trust model](/concepts/trust-model).
+
+<Tip>
+ Agent identity is live today through the AIR Agent APIs. For the full integration, see [What is AIR Agent](https://docs.air3.com/products/agents/what-is-air-agents) and [Identity and agent binding](https://docs.air3.com/products/agents/how-it-works) on the AIR docs.
+</Tip>
+
+## Next steps
+
+- [Proofs and disclosure](/concepts/proofs-and-disclosure)
+- [Verifying buyer agents](/merchants/verifying-buyer-agents)
+- [Agent builder quickstart](/quickstarts/agent-builder)

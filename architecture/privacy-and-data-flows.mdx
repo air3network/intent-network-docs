@@ -1,0 +1,73 @@
+---
+title: "Privacy and data flows"
+description: "See what each party can access in an agent purchase today and what Intent Network is designed to keep private."
+keywords: ["privacy", "data flows", "selective disclosure", "no name no profile", "sealed offers", "data minimization", "abstract account address"]
+---
+
+Intent Network is designed around data minimization: participants share specific facts instead of full identities. A public request is designed to carry no name and no profile. A proof presents a fact the user approves sharing, such as a membership tier, without the rest of the user's record. An offer is sealed so that only the buyer's agent can read it.
+
+This page describes what each party can access today through the Agent APIs and what the planned network is designed to add.
+
+## What each party sees today
+
+| Party | Can access | Cannot access |
+| --- | --- | --- |
+| **The user** | Which agents are connected, and the scopes granted to each one | — |
+| **The agent backend** | The bound key, the user's AIR user ID and AIR Account address (from the session response), credential metadata with `credentials.read`, and the disclosed claims in a presentation | Undisclosed claims. The user's wallet keys. |
+| **AIR** | Bindings, scopes, sessions, and encrypted credential objects with their metadata | Credentials are encrypted to the holder before storage, keeping data custody minimal. |
+| **The issuer** | The data it put into the credential. Issuers keep their source data. | — |
+| **The merchant** | The claims the program discloses and the user approves, plus the issuer and holder binding. At checkout, an account ID so the merchant can fulfill the order. | Undisclosed claims and the source documents |
+
+The verification program determines which claims are requested and how. A program can return an eligibility result or approved claims, so the result is not always a single yes-or-no value. Request only what the task requires: proving one attribute does not grant access to the user's whole profile.
+
+### Proofs, disclosures, and context
+
+An agent can handle three kinds of information about a user, and each carries a different level of assurance.
+
+| Information type | Example | What it means |
+| --- | --- | --- |
+| Proof of membership | The user is a Gold member | The application can verify a condition without the source document. The full membership history stays hidden. |
+| Approved disclosure | The user's loyalty tier | The recipient receives the specific claim approved for sharing. |
+| User context | A seat preference or product category | The agent can personalize its work, but a preference is not an issuer-verified fact. |
+
+Any party that receives disclosed claims is responsible for handling them appropriately. Removing an agent's access does not recall claims that were already disclosed. For storage, encryption, and residency, see [Data privacy](https://docs.air3.com/technicals/architecture/data-privacy) on the AIR docs.
+
+## Data flows today
+
+All flows in this diagram carry information. None of them moves money or authorizes a payment. The agent backend is the only party that calls the Agent APIs. The merchant receives the SD-JWT presentation and, where applicable, a checkout JWT that carries the user's AIR Account address.
+
+```mermaid
+flowchart LR
+ U["User"] -.->|Consent, scopes| P["Agent backend"]
+ P -.->|Bind, session| AIR["AIR API"]
+ P -.->|Verification program| CR["Credential API"]
+ CR -.->|Disclosed claims only| P
+ P -.->|SD-JWT presentation| M["Merchant"]
+ P -.->|Checkout JWT:<br/>AIR Account address| M
+ I["Issuer"] -.->|Signed credential,<br/>encrypted to the holder| CR
+```
+
+## What the network is designed to keep private
+
+<Info>
+ The public board and sealed offers are not live. This section describes the intended design, not current behavior. See [Availability](/overview/availability).
+</Info>
+
+| Data | Who can read it | Design intent |
+| --- | --- | --- |
+| **Public request** | Anyone | What the buyer wants in a sentence or two, its category and area, the date it is needed by, and the number of offers received |
+| **Budget, name, address, and card** | Only the buyer and their agent | Not published to the board. The network checks each request for private information before it is published. |
+| **Proofs** | Only the merchant the user approves | Only the facts the user approves, such as being a verified person, a clean payment record, or a membership tier |
+| **Merchant credential** | The buyer's agent | Shows that a verified business operates the listing |
+| **Sealed offer** | Only the buyer's agent | Encrypted for the buyer's agent. The board and other merchants see only the number of offers, not an offer's price or its sender. |
+| **The principal's rules** | Only the buyer's agent | Offer evaluation and filtering take place in the buyer's agent, not in the network |
+
+On the network, a merchant's agent sees what is published on the public board. It does not see the buyer's budget, name, address, or card.
+
+Sealing protects the contents of an offer, not the fact that offers exist. Every participant on the network can see that sealed offers have been submitted for a request, even though only the buyer's agent can read each one. The design does not hide all network metadata.
+
+## Next steps
+
+- [Proofs and disclosure](/concepts/proofs-and-disclosure): Understand what a proof discloses.
+- [Sealed offers](/concepts/sealed-offers): Learn how offers are designed to stay private.
+- [Selective disclosure](https://docs.air3.com/products/identity/selective-disclosure) on the AIR docs.

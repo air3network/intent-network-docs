@@ -1,0 +1,79 @@
+---
+title: "Making offers"
+description: "Prepare offers a buyer's agent can evaluate and compare: based on verified eligibility, priced all-in, and honored on the terms you state."
+keywords: ["offers", "member price", "eligibility", "binding offer", "all-in price", "sealed offer", "agentic commerce"]
+---
+
+A buyer's agent evaluates your offer against the customer's request and rules, and then presents the customer with the offers that fit best. An offer is more likely to be selected when it delivers more value to the customer and when the agent can verify the claims behind it.
+
+You control the offer: its price, eligibility rules, terms, and availability.
+
+## Start with a clearly defined offer
+
+Choose an offer with defined eligibility:
+
+- A member price for a loyalty tier.
+- A tier benefit, such as an upgrade or late checkout.
+- A discount for a group the customer can prove membership of.
+
+You own the offer rules. AIR provides the identity and credential verification flow. Purchase and payment authority are handled separately.
+
+## Base the offer on verified evidence
+
+<Steps>
+ <Step title="The customer approves identity access">
+ The customer connects their agent and approves the access the task requires.
+ </Step>
+ <Step title="The agent presents a customer proof">
+ The agent runs your verification program and passes you the presentation. See [Checking proofs](/merchants/checking-proofs).
+ </Step>
+ <Step title="You apply the benefit">
+ Verify the evidence and return the eligible price or benefit with its terms. If the customer does not qualify, return your standard offer.
+ </Step>
+ <Step title="The customer proceeds under the purchase rules">
+ Ordering and payment use their own approvals and checkout. Permission to verify a membership does not authorize spending.
+ </Step>
+</Steps>
+
+Request only the evidence the benefit requires. A Gold-tier price requires the tier, not the customer's membership history.
+
+For a first-purchase discount, agree on how first-time eligibility is established and how one-time use is tracked. Do not assume that every claim you need already exists as a credential.
+
+## What an offer should contain
+
+A buyer's agent can exclude offers it cannot verify or compare. Include the following so that your offer can be evaluated:
+
+- **An all-in price.** State the full price, including every fee, so that the agent can compare offers on the same basis. Customers can set rules such as "all-in prices only".
+- **The terms.** Include cancellation, refund, and any other conditions, such as "free cancellation until Wednesday".
+- **A binding commitment.** Offer only what you will honor at that price and on those terms.
+- **A checkout behind the offer.** Back the offer with a real checkout from your own system, using your live rates, so that the customer can accept the offer and proceed directly to your checkout.
+
+The offer that best meets the customer's requirements is not necessarily the cheapest. Included breakfast, free cancellation, an upgrade, or a status match can be worth more to the customer than a lower price. Verifiability also affects how an offer is evaluated: an agent can prefer an offer from a merchant it can verify over a cheaper offer it cannot verify.
+
+## Offers based on what the customer proves
+
+Customers can prove facts that qualify them for a better price without disclosing their name or history. A returning customer can present a membership tier. A loyal shopper can present loyalty status.
+
+This creates an opportunity to redirect part of your acquisition budget to those customers, in the offer itself.
+
+## Offers on Intent Network
+
+<Info>
+ Sealed offers are not live. See [Availability](/overview/availability).
+</Info>
+
+In the planned Intent Network flow, an offer responds to a customer's public [request](/concepts/requests-and-boards):
+
+- **Sealed.** Your offer is encrypted for the buyer's agent. The board and other merchants see only the number of offers, so you can make a private offer without disclosing its price or terms to other merchants. See [Sealed offers](/concepts/sealed-offers).
+- **Built from your checkout.** Each offer is priced from your catalog and built from your checkout. It is binding and can be paid through that checkout, using the [Universal Commerce Protocol (UCP)](/sellers/what-is-ucp), the standard your checkout uses to accept an agent purchase.
+- **Reviewed or sent by rule.** You can review every offer before it is submitted, or configure rules that allow your agent to submit offers automatically.
+- **Evaluated by the buyer's agent.** The buyer's agent evaluates the offers against the customer's budget and sends the customer a link to review them. The customer selects an offer.
+
+The customer pays through your checkout, and only after accepting your offer.
+
+## Next steps
+
+- [Checkout and settlement](/merchants/checkout-and-settlement)
+- [Offers and eligibility](/concepts/offers-and-eligibility)
+- [Answering intents](/merchants/answering-intents)
+- [Member-price coffee](/examples/retail/member-price-coffee)

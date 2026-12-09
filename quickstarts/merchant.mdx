@@ -1,0 +1,137 @@
+---
+title: "Merchant quickstart"
+description: "Issue a challenge, verify the customer proof a buyer's agent presents, return an offer, and verify the checkout token on your own endpoint."
+keywords: ["quickstart", "merchant", "checkout JWT", "verify token", "aud", "SD-JWT", "nonce", "member price"]
+---
+
+<Note>Merchant integration is not open yet. This quickstart describes how the merchant side is designed to work. To register your interest, see [Making your product available](/sellers/making-your-product-available).</Note>
+
+In this quickstart, you add the merchant side of an agent-driven purchase to your backend. A buyer's agent presents evidence that the customer qualifies for a benefit, such as a member price, and then presents a checkout token that identifies the customer. You complete five tasks:
+
+1. **Issue a challenge**: a single-use nonce and the verification program you accept.
+2. **Check the presentation** the agent returns.
+3. **Return an offer** based on your own benefit rules.
+4. **Verify the checkout JWT**, including its `aud`, expiry, and signature.
+5. **Run your own order and payment approval.**
+
+Your backend does not call AIR in this flow. The buyer's agent calls AIR, and you verify what the agent presents to you.
+
+```mermaid
+sequenceDiagram
+ participant A as Buyer's agent backend
+ participant M as Your merchant backend
+ participant U as Customer
+ A->>M: Request a challenge
+ M-->>A: Single-use nonce + accepted programId
+ Note over A: Agent verifies with AIR using your nonce
+ A->>M: SD-JWT presentation
+ M->>M: Check issuer signature, disclosures, KB-JWT, revocation
+ M-->>A: Offer (for example, member price)
+ A->>M: Checkout JWT
+ M->>M: Verify signature, aud, and expiry
+ M->>U: Your own order and payment approval
+```
+
+## Before you start
+
+You need:
+
+- The **verification program ID** you accept for the benefit, and your **list of accepted issuers** with their public keys.
+- Your merchant **checkout target** and the `aud` value AIR maps to it. Contact the AIR team to set these up.
+- A backend that can store single-use nonces.
+
+## Steps
+
+<Steps>
+ <Step title="Issue a single-use challenge">
+ When a buyer's agent requests a benefit, generate a single-use nonce and return it with the `programId` you accept. The agent passes both values to AIR when it verifies the customer's credential, which binds the presentation to your challenge.
+
+ ```ts Example
+ import { randomUUID } from "node:crypto";
+
+ // Example only: use your own persistent store with an expiry.
+ const challenges = new Map<string, { programId: string; createdAt: number }>();
+
+ export function issueChallenge() {
+ const nonce = randomUUID();
+ challenges.set(nonce, { programId: ACCEPTED_PROGRAM_ID, createdAt: Date.now() });
+ return { nonce, programId: ACCEPTED_PROGRAM_ID };
+ }
+ ```
+
+ Generate the nonce on your backend, not in the agent. The KB-JWT then binds the presentation to your challenge, so an earlier presentation cannot satisfy a new challenge.
+ </Step>
+
+ <Step title="Check the presentation">
+ The agent sends you the compact SD-JWT from its verification result: `<issuer-jwt>~<disclosures>~<kb-jwt>`. Verify it on your own backend. If any check fails, treat the presentation as not verified.
+
+ | Check | What to confirm |
+ | --- | --- |
+ | Challenge | The nonce is one you issued. Read and delete it in a single atomic operation so that it cannot be used twice. |
+ | Issuer | The issuer is on your allowlist. Use keys from your own configuration, never from a link inside the token. |
+ | Issuer signature | The credential is genuine and unchanged. |
+ | Disclosures | Each disclosed claim matches a digest the issuer signed. |
+ | `vct` and `exp` | The credential is the type you expect and has not expired. |
+ | KB-JWT | `nonce` is your challenge, `aud` is your `programId`, `iat` is recent, and `sd_hash` covers exactly these disclosures. |
+ | Requested claims | Every claim you requested is present. |
+ | Revocation | The credential has not been revoked. If you cannot fetch the status, treat the credential as not verified. |
+
+ For a tested implementation of every check, see [Verify with SD-JWT](https://docs.air3.com/products/identity/verify-sd-jwt) in the AIR documentation.
+
+ <Warning>
+ If the agent sends only a `status` value and not the presentation, you are relying on the agent backend's report. The `status` field is not signed. Verify the presentation independently for any benefit that has value.
+ </Warning>
+ </Step>
+
+ <Step title="Return an offer">
+ A valid presentation establishes the disclosed claims. Your own rules determine what those claims entitle the customer to. Apply your benefit rule and return the offer to the agent.
+
+ | What you learn | What to return |
+ | --- | --- |
+ | Presentation passes every check | The benefit, for example the member price. |
+ | Agent reports `NotFound` | The customer has no matching credential. Return the standard price, or direct the customer to issuance. |
+ | Agent reports `Non-Compliant` | The credential exists but does not meet the conditions. Return the standard price. |
+ | Agent reports `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. Ask the agent to retry. Do not treat the response as "not eligible". |
+
+ A verified claim supports a pricing decision. It does not authorize a purchase or a payment.
+ </Step>
+
+ <Step title="Verify the checkout JWT">
+ If the customer approved checkout, the agent sends you a checkout JWT. The token is short-lived, has no refresh token, and carries the customer's AIR Account (abstract account) address. Its `aud` is your merchant. AIR and the Credential API reject it, so it is usable only by you.
+
+ Before you rely on the token, check the following:
+
+ - **Signature**: the token is signed by AIR.
+ - **`aud`**: the value equals your merchant's audience value. Reject any other value.
+ - **Expiry**: the token has not expired.
+
+ ```ts Example
+ import { createRemoteJWKSet, jwtVerify } from "jose";
+
+ // CHECKOUT_JWKS_URL and MERCHANT_AUDIENCE come from the AIR team (ask the AIR team).
+ const jwks = createRemoteJWKSet(new URL(process.env.CHECKOUT_JWKS_URL!));
+
+ export async function verifyCheckoutToken(checkoutJwt: string) {
+ const { payload } = await jwtVerify(checkoutJwt, jwks, {
+ audience: process.env.MERCHANT_AUDIENCE!, // rejects any other aud
+ // jwtVerify also rejects expired tokens by default.
+ // Add an issuer check once the issuer value is confirmed.
+ });
+ return payload; // includes the user's abstract account address
+ }
+ ```
+
+ Apply rate limits per customer, not per agent key. One customer can bind several agent keys.
+ </Step>
+
+ <Step title="Run your own order and payment approval">
+ The checkout token **identifies** the customer. It does not authorize payment, and AIR does not enforce spending limits. Take the order and payment through your own checkout, with the customer's approval, and enforce any limits at the point where payment is authorized.
+ </Step>
+</Steps>
+
+## Next steps
+
+- [Verifying buyer agents](/merchants/verifying-buyer-agents)
+- [Checking proofs](/merchants/checking-proofs)
+- [Checkout and settlement](/merchants/checkout-and-settlement)
+- [Agent builder quickstart](/quickstarts/agent-builder)

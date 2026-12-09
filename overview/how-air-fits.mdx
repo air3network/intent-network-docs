@@ -1,0 +1,107 @@
+---
+title: "How AIR fits"
+description: "Understand how AIR Identity, AIR Agent, and Agent Buy provide the identity, trust, and permission infrastructure behind Intent Network."
+keywords: ["AIR", "AIR Identity", "AIR Agent", "Agent Buy", "Agent Verify", "AIR Money"]
+---
+
+Intent Network builds on AIR to establish trust between buyers, agents, and merchants. AIR provides the infrastructure for issuing and verifying credentials, linking agents to the users they represent, and supporting identity and permission throughout a purchase.
+
+Rather than relying solely on information supplied by an agent, participating businesses can evaluate verifiable evidence and apply their own eligibility and commercial rules.
+
+## Establishing trust across the network
+
+| Trust question | Supporting evidence or mechanism | Built on |
+| --- | --- | --- |
+| Does the agent represent a real, consenting user? | An agent bound to the user's verified identity with their approval | Agent Verify |
+| Does the buyer qualify for a particular offer, and what evidence can inform a risk assessment? | Reusable [proofs](/concepts/proofs-and-disclosure), such as loyalty status, membership, city of residence, or payment history | AIR Identity |
+| Is the merchant a verified business? | Merchant credentials, such as business registration | AIR Identity |
+| What terms has the merchant committed to? | A sealed, binding offer generated from the merchant's own checkout | Intent Network |
+
+Credentials provide evidence that supports eligibility and risk decisions. They do not, by themselves, guarantee payment, prevent chargebacks, or establish that an offer will be fulfilled.
+
+## The AIR products behind Intent Network
+
+| Product | Role |
+| --- | --- |
+| **AIR Identity** | Enables businesses to issue and verify portable credentials representing identity, eligibility, memberships, and business attributes. See [What is AIR Identity](https://docs.air3.com/products/identity/what-is-air-identity). |
+| **AIR Agent** | Establishes a recognized identity for an agent and links it to the user it represents. Agent Verify provides evidence of that relationship and the user's approval. See [What is AIR Agent](https://docs.air3.com/products/agents/what-is-air-agents). |
+| **Agent Buy** | Extends identity and user-approved permissions across the purchase journey, from discovery and eligibility verification to checkout and rewards. |
+
+### Agent identity
+
+A user can connect multiple agents to their identity, including shopping, travel, finance, and support agents.
+
+The agent identity model brings together three distinct elements: a customer proof, the agent's identity, and a signed permission. Each receiving application evaluates the evidence relevant to its own policies and determines which benefits or actions are available.
+
+| Application | Customer proof | Potential outcome |
+| --- | --- | --- |
+| Retail | Gold membership | Member price |
+| Booking | Residency | Applicable booking terms |
+| Finance | KYC status | Account access |
+| Support | Account holder status | Service access |
+
+These elements describe the broader trust model, not a guarantee that current APIs provide independently verifiable delegation for every action. See [Agent identity](/concepts/agent-identity).
+
+### Agent Buy
+
+Agent Buy brings identity and user-approved permissions into the purchase journey. The agent manages conversation and orchestration, while AIR provides customer proofs and supports approved commerce workflows. Merchants and payment partners retain responsibility for their checkout and payment controls.
+
+```mermaid
+flowchart LR
+    A["Discover<br/>Products"] --> B["Verify<br/>Customer proof"]
+    B --> C["Offer<br/>Eligible benefits"]
+    C --> D["Pay<br/>Approved limits"]
+    D --> E["Earn<br/>Rewards"]
+```
+
+The diagram describes the intended purchase journey. Current Agent APIs do not enforce spending limits or grant payment authority. See [Agent Buy overview](/agent-builders/overview).
+
+## From portable identity to demand-driven commerce
+
+Intent Network extends the existing AIR identity infrastructure into agent-driven commerce. Each stage builds on the capabilities of the preceding stages.
+
+| Stage | Capability | Products | Status |
+| --- | --- | --- | --- |
+| 1 | **Verified identity:** reusable identity, KYC, income, and credit credentials | AIR Identity | Live |
+| 2 | **Verified attributes:** loyalty status, memberships, and business registration | AIR Identity | Live |
+| 3 | **Agent identity and delegated commerce:** agents linked to verified users, with intended support for user-approved spending | Agent Verify, Agent Buy, AIR Money | Agent Verify live. Agent Buy availability date not published yet. |
+| 4 | **Demand-driven commerce:** publishing buyer requests, receiving merchant offers, and progressing to checkout | Intent Network | Not live |
+
+See [Availability](/overview/availability) for the current status of each capability.
+
+## Shared identity infrastructure and network growth
+
+The same AIR Identity infrastructure supports verification in physical environments, such as event check-ins; digital applications, such as sign-in, loyalty, and KYC; and agent-driven interactions.
+
+As more buyers, merchants, and distribution partners participate, the network can create more opportunities to reuse credentials across applications. The intended commercial model links broader distribution to verified interactions, settled deals, and network revenue.
+
+```mermaid
+flowchart LR
+    V["Identity verification<br/>People, businesses, and agents"] --> D["Broader distribution<br/>More participating agents"]
+    D --> R["More verified interactions<br/>Settled deals and revenue"]
+    R --> V
+```
+
+## One integration across an ecosystem
+
+Without shared identity infrastructure, businesses that want to recognize the same customer may need separate integrations with each partner. In a fully connected ecosystem of 10 partners, this would require 45 pairwise integrations.
+
+With AIR, each partner can integrate once with the shared identity infrastructure. In the same simplified example, 10 partners require 10 integrations, and customer-approved proofs can be reused across participating businesses.
+
+The credential lifecycle consists of three stages:
+
+1. **Issue.** A trusted issuer converts information it already holds, such as membership tier or KYC status, into a credential.
+2. **Hold.** The customer holds the credential and approves which information to disclose.
+3. **Verify.** A receiving business verifies the requested proof and applies its own eligibility rules.
+
+## Commercial model
+
+Under the planned Intent Network commercial model, a merchant-paid fee applies on settled deals, alongside fees for identity verification. A portion of the deal fee is allocated to the distribution partner responsible for bringing the buyer, and a portion is returned to buyers as rewards.
+
+Intent Network does not sell paid placement. The amount, timing, and availability of fees are governed by the applicable fee model. See [Fees](/merchants/fees).
+
+## Next steps
+
+- [Who it's for](/overview/who-its-for)
+- [Architecture overview](/architecture/overview)
+- [AIR Agent APIs](https://docs.air3.com/api-reference/agents/introduction)

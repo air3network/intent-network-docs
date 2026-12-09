@@ -1,0 +1,67 @@
+---
+title: "Spending limits"
+description: "Understand which controls bound your agent's authority today, which spending controls are not yet available, and where your integration must enforce limits itself."
+keywords: ["spending limits", "spending cap", "mandate", "transaction caps", "Agent Pay", "agent authority", "payment policy"]
+---
+
+A spending limit is effective only where it is enforced in the payment path. The current Agent APIs restrict what your agent can request from AIR. They do not limit how much it can spend.
+
+If your agent can reach a payment method, your integration must enforce spending limits in that payment path.
+
+## What the Agent APIs enforce today
+
+The following controls are live. They bound your agent's identity access, not its spending.
+
+| Control | Behavior |
+| --- | --- |
+| Bound scopes | An agent key is bound with scopes such as `credentials.read`, `credentials.verify`, and `commerce.checkout`. The agent cannot request operations outside them. |
+| Session scopes | Each agent session can request a subset of the bound scopes. A request for a scope outside the bound set fails with `403 AGENT_SCOPE_DENIED`. |
+| Session lifetime | Agent JWTs expire after 15 minutes and have no refresh token. |
+| Rotation | Rotating a key issues a new API key and invalidates agent JWTs already issued for it. |
+| Revocation | Revoking a key prevents new sessions for that agent. |
+| Checkout audience | A checkout token is valid only for its merchant. The AIR API and the Credential API reject it. |
+| No wallet signing | Partner binding cannot include `wallet.sign`. A request for it returns `403`. |
+
+The `commerce.checkout` scope allows your agent to pass the user's identity to a supported merchant checkout. It does not authorize a payment or set an amount.
+
+## Not yet available
+
+The current Agent APIs do not provide any of the following controls. Do not design your integration as though they exist.
+
+| Control | Status |
+| --- | --- |
+| Spending caps (per purchase, per session, or per period) | Not set or enforced by the Agent APIs. |
+| Spending mandate or payment authority on an agent binding | Not granted. An identity binding does not carry spending authority. |
+| Wallet delegation (`wallet.sign`) | Not yet available for Web3 use cases. Not available on partner binding. |
+| Per-merchant, per-claim, or per-action grants | Not available. Scopes are coarse-grained. Delegation credentials are intended to add these grants and are not yet released. |
+| Scheduled purchases and standing spending mandates | Not supported. |
+
+## Controls you enforce yourself
+
+Until a signed mandate is available, your integration is responsible for the spending limit.
+
+- **Define the unit.** Decide whether a limit applies per purchase, per session, or over a period.
+- **Account for concurrent requests.** Decide how two purchases started at the same time count against a single limit.
+- **Enforce the limit in every payment path.** A limit in one path does not protect another path your agent can reach.
+- **Request new approval for larger actions.** If a purchase is larger, non-refundable, or outside the task the user approved, obtain a new approval first.
+- **Keep identity and payment separate.** A verified Gold tier supports a pricing decision. It does not authorize spending.
+
+## A signed mandate with Agent Pay
+
+AIR Agent Pay is the payment component of Agent Buy. It is designed around a signed mandate and payment policy that can carry:
+
+- **Merchant restrictions**, such as a single selected merchant.
+- **Transaction caps**, such as a maximum amount per purchase.
+- **Expiry**, after which the permission ends.
+
+For example, a user could instruct their agent to "Buy my coffee, up to HK$40." The merchant could then verify who is behind the agent, which agent is making the request, what is permitted (coffee only, a selected merchant, up to HK$40), and whether the permission is still valid.
+
+*This example is illustrative. Actual controls depend on the integration. Availability, markets, and terms are confirmed at scoping.*
+
+The Intent Network flow is planned and not live. In that flow, the buyer's budget stays private with the buyer's agent, which evaluates offers against it. The buyer pays only after accepting a specific offer, through the selected merchant's checkout. See [How it works](/overview/how-it-works).
+
+## Next steps
+
+- [Payments overview](/agent-builders/payments/overview)
+- [Delegation and mandates](/concepts/delegation-and-mandates)
+- [Threat model](/architecture/threat-model)

@@ -1,0 +1,94 @@
+---
+title: "Connect your agent"
+description: "Add AIR Agent MCP to the agent you already use, sign in with your AIR account, and approve what the agent can do for you."
+keywords: ["connect", "AIR Agent MCP", "AIR Agent Console", "buyers", "sign in", "approve", "permissions"]
+---
+
+import ChatGPTSteps from "/snippets/connect/chatgpt.mdx";
+import ClaudeSteps from "/snippets/connect/claude.mdx";
+import GrokBotSteps from "/snippets/connect/grok-bot.mdx";
+import MuseSteps from "/snippets/connect/muse.mdx";
+import OtherAgentsSteps from "/snippets/connect/other-agents.mdx";
+
+To use Intent Network, connect the agent you already use to your AIR account. You do this once for each agent.
+
+The connection has two parts:
+
+- **AIR Agent MCP** is what you add to your agent. It gives the agent the tools it needs to act for you.
+- **The AIR Agent Console** is where you sign in, see what the agent is asking for, and approve or deny it. You also [revoke an agent](/buyers/revoke-an-agent) there.
+
+AIR Agent MCP uses OAuth, the standard way to let an app act for you without sharing your password or an API key. After you add it, your agent shows a sign-in card. Selecting it takes you to the [AIR Agent Console](https://agents.air3.com), where you sign in with your AIR account and authorize what the agent can do.
+
+## Before you start
+
+You need:
+
+- An AIR account.
+- An agent that supports custom connectors or the Model Context Protocol (MCP).
+
+## Add AIR Agent MCP to your agent
+
+Every agent uses the same server URL:
+
+```text
+https://agents.mcp.air3.com
+```
+
+Follow the steps for your agent.
+
+<Tabs>
+  <Tab title="ChatGPT">
+    <ChatGPTSteps />
+  </Tab>
+  <Tab title="Grok Bot">
+    <GrokBotSteps />
+  </Tab>
+  <Tab title="Muse">
+    <MuseSteps />
+  </Tab>
+  <Tab title="Claude">
+    <ClaudeSteps />
+  </Tab>
+  <Tab title="Other agents">
+    <OtherAgentsSteps />
+  </Tab>
+</Tabs>
+
+## What you approve
+
+When you select the sign-in card, the [AIR Agent Console](https://agents.air3.com) shows who is asking and exactly which permissions the agent will get. You approve or deny the whole request.
+
+| Permission | What it lets your agent do | Your choice |
+| --- | --- | --- |
+| Confirm who you are | Know which AIR account it acts for. | Always included |
+| See which credentials you hold | List the credentials in your AIR account, such as a membership. | Always included |
+| Verify your credentials | Share a proof from a credential, such as a membership tier, after you agree to each one. | Always included |
+| Check out purchases for you | Complete a checkout after you confirm the exact purchase. | Optional. You can untick it. |
+
+If you untick the checkout permission, your agent cannot complete a checkout for you. To add the permission later, connect the agent again and approve it.
+
+<Warning>
+  Approve a request only if you just started it yourself. The console labels an agent's name as not verified by AIR, because the agent reports its own name.
+</Warning>
+
+## If your agent shows a code
+
+Some agents run in a terminal or on a remote machine and can't open a browser for you. They show a short code instead.
+
+1. Open [agents.air3.com/device](https://agents.air3.com/device).
+2. Enter the code. It has 8 letters and numbers.
+3. Sign in, review the request, and approve.
+
+Enter a code only from something you are setting up right now. Never enter a code that someone sent you.
+
+## What a connection does not do
+
+- **It does not share your budget, name, address, or card.** Those stay private. See [You stay in control](/buyers/get-started#you-stay-in-control).
+- **It does not let your agent spend without asking.** Your agent pays only after you confirm one specific purchase. It never sees your card number.
+- **It is not permanent.** Access lasts until you revoke it. See [Revoke an agent](/buyers/revoke-an-agent).
+
+## Next steps
+
+- [Buy with your agent](/buyers/buy-with-your-agent)
+- [Revoke an agent](/buyers/revoke-an-agent)
+- [Adding AIR Agent MCP](/build-with-agents/air-mcp-server)

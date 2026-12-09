@@ -1,0 +1,371 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Intent Network",
+  "description": "Intent Network is an agent-to-agent network of intents and offers, powered by AIR. Buyer takes control. Works with Visa and Mastercard.",
+  "colors": {
+    "primary": "#8a5a12",
+    "light": "#e8be78",
+    "dark": "#e8be78"
+  },
+  "background": {
+    "color": {
+      "light": "#faf8f3",
+      "dark": "#050609"
+    }
+  },
+  "appearance": {
+    "default": "dark",
+    "strict": false
+  },
+  "fonts": {
+    "heading": {
+      "family": "DM Sans",
+      "weight": 500
+    },
+    "body": {
+      "family": "DM Sans",
+      "weight": 400
+    }
+  },
+  "favicon": "/images/favicon.ico",
+  "logo": {
+    "light": "/logo/air-light.svg",
+    "dark": "/logo/air-dark.svg"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Home",
+        "pages": [
+          "index"
+        ]
+      },
+      {
+        "tab": "For Buyers",
+        "groups": [
+          {
+            "group": "Getting started",
+            "icon": "cart-shopping",
+            "pages": [
+              "buyers/get-started",
+              "buyers/connect-your-agent",
+              "buyers/buy-with-your-agent",
+              "buyers/revoke-an-agent"
+            ]
+          },
+          {
+            "group": "Set up your agent",
+            "pages": [
+              "buyers/grok-bot",
+              "buyers/muse",
+              "buyers/chatgpt",
+              "buyers/claude",
+              "buyers/other-agents"
+            ]
+          },
+          {
+            "group": "AIR Agent MCP",
+            "pages": [
+              "build-with-agents/air-mcp-server"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "For Sellers",
+        "groups": [
+          {
+            "group": "Become a seller",
+            "icon": "store",
+            "pages": [
+              "sellers/becoming-a-seller"
+            ]
+          },
+          {
+            "group": "Merchants",
+            "pages": [
+              "sellers/making-your-product-available",
+              "sellers/what-is-ucp",
+              "sellers/getting-ready-for-ucp",
+              "merchants/fees"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "For Partners",
+        "groups": [
+          {
+            "group": "For Partners",
+            "icon": "handshake",
+            "pages": [
+              "partners/overview"
+            ]
+          },
+          {
+            "group": "Agent builders",
+            "pages": [
+              "partners/agent-builders",
+              "agent-builders/overview",
+              "agent-builders/get-started",
+              "quickstarts/agent-builder",
+              "agent-builders/how-it-works",
+              {
+                "group": "Guides",
+                "expanded": false,
+                "pages": [
+                  "agent-builders/user-consent",
+                  "agent-builders/spending-limits",
+                  "agent-builders/presenting-proofs",
+                  "agent-builders/earning-rewards",
+                  "agent-builders/payments/overview",
+                  "agent-builders/posting-intents"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Agent infrastructure",
+            "pages": [
+              "partners/agent-infrastructure"
+            ]
+          },
+          {
+            "group": "Build with us",
+            "pages": [
+              "partners/build-with-us",
+              "build-with-agents/docs-in-your-coding-agent"
+            ]
+          },
+          {
+            "group": "Affiliates",
+            "pages": [
+              "partners/affiliates"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Learn",
+        "menu": [
+          {
+            "item": "Overview",
+            "icon": "compass",
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "overview/introduction",
+                  "overview/why-agentic-commerce",
+                  "overview/how-it-works",
+                  "overview/how-air-fits",
+                  "overview/who-its-for",
+                  "overview/availability"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Concepts",
+            "icon": "lightbulb",
+            "groups": [
+              {
+                "group": "Identity",
+                "pages": [
+                  "concepts/agent-identity",
+                  "concepts/proofs-and-disclosure"
+                ]
+              },
+              {
+                "group": "Authority",
+                "pages": [
+                  "concepts/delegation-and-mandates",
+                  "concepts/trust-model"
+                ]
+              },
+              {
+                "group": "Commerce",
+                "pages": [
+                  "concepts/offers-and-eligibility",
+                  "concepts/requests-and-boards",
+                  "concepts/sealed-offers"
+                ]
+              },
+              {
+                "group": "Terms",
+                "pages": [
+                  "concepts/glossary"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Architecture",
+            "icon": "sitemap",
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "architecture/overview",
+                  "architecture/components",
+                  "architecture/keys-scopes-tokens"
+                ]
+              },
+              {
+                "group": "Flows",
+                "pages": [
+                  "architecture/buy-flow",
+                  "architecture/sell-flow"
+                ]
+              },
+              {
+                "group": "Interoperability",
+                "pages": [
+                  "architecture/payment-and-agent-protocols",
+                  "architecture/credential-standards"
+                ]
+              },
+              {
+                "group": "Security",
+                "pages": [
+                  "architecture/threat-model",
+                  "architecture/privacy-and-data-flows"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Merchant integration",
+            "icon": "store",
+            "groups": [
+              {
+                "group": "Merchant integration",
+                "pages": [
+                  "merchants/overview",
+                  "merchants/get-started",
+                  "merchants/how-it-works",
+                  "quickstarts/merchant"
+                ]
+              },
+              {
+                "group": "Guides",
+                "pages": [
+                  "merchants/verifying-buyer-agents",
+                  "merchants/checking-proofs",
+                  "merchants/making-offers",
+                  "merchants/merchant-credentials"
+                ]
+              },
+              {
+                "group": "Checkout",
+                "pages": [
+                  "merchants/checkout-and-settlement"
+                ]
+              },
+              {
+                "group": "Intents",
+                "pages": [
+                  "merchants/answering-intents"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Examples",
+            "icon": "flask",
+            "groups": [
+              {
+                "group": "Examples",
+                "pages": [
+                  "examples/index"
+                ]
+              },
+              {
+                "group": "Retail",
+                "pages": [
+                  "examples/retail/member-price-coffee",
+                  "examples/retail/earn-loyalty-on-a-purchase"
+                ]
+              },
+              {
+                "group": "Travel",
+                "pages": [
+                  "examples/travel/hotel-booking-via-intent"
+                ]
+              },
+              {
+                "group": "Finance",
+                "pages": [
+                  "examples/finance/loan-quotes"
+                ]
+              }
+            ]
+          },
+          {
+            "item": "Reference",
+            "icon": "book",
+            "groups": [
+              {
+                "group": "Reference",
+                "pages": [
+                  "reference/scopes",
+                  "reference/credential-types",
+                  "reference/errors"
+                ]
+              },
+              {
+                "group": "Help",
+                "pages": [
+                  "reference/faq",
+                  "reference/changelog"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "chatgpt",
+      "perplexity",
+      "add-mcp"
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/build-with-agents/install-docs-mcp",
+      "destination": "/build-with-agents/docs-in-your-coding-agent#docs-mcp"
+    },
+    {
+      "source": "/build-with-agents/add-skill",
+      "destination": "/build-with-agents/docs-in-your-coding-agent#docs-skill"
+    },
+    {
+      "source": "/build-with-agents/static-docs",
+      "destination": "/build-with-agents/docs-in-your-coding-agent#static-docs"
+    }
+  ],
+  "errors": {
+    "404": {
+      "redirect": true,
+      "title": "Page not found",
+      "description": "This page doesn't exist yet."
+    }
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/intentnetworkio"
+    }
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Join the waitlist",
+      "href": "https://waitlist.intentnetwork.io"
+    }
+  }
+}

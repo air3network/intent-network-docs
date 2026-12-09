@@ -1,0 +1,170 @@
+---
+title: "Member-price coffee"
+description: "See how an agent presents a user's gold membership proof, receives the member price, and pays within the limit the user approved."
+keywords: ["member price", "gold membership", "coffee", "x402", "USDC", "Visa", "proof", "agent buy"]
+---
+
+## What it shows
+
+A user asks their agent to buy a coffee. The merchant offers a 10% benefit to gold members. The agent presents a membership proof that the user approves sharing, and the price drops from HK$40 to HK$36. The user's permission bounds the purchase: coffee only, from a chosen merchant, up to HK$40.
+
+This example shows the identity step that Intent Network offers build on. It does not use the public board or sealed offers.
+
+The example covers the Agent Buy steps that apply to a single purchase:
+
+| Step | What happens |
+| --- | --- |
+| Sign in | The user signs in to AIR. |
+| Permission | The user reviews and approves what the agent may do. |
+| Proof | The agent presents the user's gold membership proof. |
+| Offer | The merchant verifies the proof and returns the member price. |
+| Pay | The agent pays within the approved limit. |
+
+<Note>
+ Prices are illustrative. Eligibility and benefits remain subject to merchant terms.
+</Note>
+
+This flow has been shown in two demos:
+
+- **Card walkthrough.** After presenting the gold membership proof, the agent completes the purchase with the user's card.
+- **Card purchase.** A real coffee purchase paid with Visa, ordered by an agent and collected in store.
+
+A separate testnet demo showed the same flow paying $0.03 USDC over x402. That demo used testnet and demo pricing, and was not a live card-acquiring merchant purchase.
+
+## Diagram
+
+```mermaid
+sequenceDiagram
+ participant User
+ participant Agent as User's agent
+ participant AIR as AIR (Agent and Credential APIs)
+ participant Merchant as Merchant
+ participant Pay as Payment rail
+ User->>Agent: "Buy my coffee, up to HK$40"
+ User->>AIR: Sign in and approve the agent's permission
+ Agent->>AIR: Create an agent session
+ AIR-->>Agent: Short-lived agent JWT
+ Agent->>AIR: Verify gold membership
+ AIR-->>Agent: Compliant result and presentation
+ Agent->>Merchant: Order request with membership proof
+ Merchant->>Merchant: Verify proof, apply 10% member benefit
+ Merchant-->>Agent: Member price HK$36
+ Agent->>Agent: Check price against the HK$40 limit
+ Agent->>Pay: Pay (x402 on testnet, or card)
+ Pay-->>Merchant: Payment confirmed
+ Merchant-->>User: Order ready to collect
+```
+
+The permission in this example has four parts. It is designed so that a merchant can evaluate each one before it acts:
+
+| Part | Question | In this example |
+| --- | --- | --- |
+| Principal | Who is behind it? | A customer with a valid membership credential. |
+| Agent | Which agent? | The agent identity linked to that customer. |
+| Scope | What is allowed? | Coffee only, a chosen merchant, up to HK$40. |
+| Validity | Is it still authorized? | Within expiry, and the user has not withdrawn it. |
+
+This permission is illustrative. The row labeled Scope describes what the user allows; it is not an AIR API scope. The controls available depend on the integration. The current AIR Agent APIs do not enforce spending limits, so the HK$40 limit in this example is checked by the agent's own integration. See [Delegation and mandates](/concepts/delegation-and-mandates) and [Spending limits](/agent-builders/spending-limits) for what is enforced today.
+
+## Run it
+
+A runnable version of this example is coming soon. When it is published, you will need:
+
+- A Partner ID and a partner login key with a published JWKS endpoint.
+- AIR Kit integrated into your frontend, with users signing in.
+- Agent keys enabled for your partner account. Otherwise, AIR API calls return `403 AGENT_KEYS_DISABLED`.
+- A verification program for gold membership, agreed with the merchant.
+
+Use the sandbox hosts while you build:
+
+| Environment | AIR API (keys, session, checkout) | Credential API (list, verify) |
+| --- | --- | --- |
+| Sandbox | `https://air.api.sandbox.air3.com` | `https://credential-testnet.api.sandbox.air3.com` |
+
+## Code walkthrough
+
+The identity steps use the AIR Agent APIs. The full reference is on [docs.air3.com](https://docs.air3.com/api-reference/agents/introduction).
+
+<Steps>
+ <Step title="Bind the agent after the user approves">
+ Show the user the agent and the scopes it requires, then bind the agent from your backend. This example requires `credentials.verify`. Add `commerce.checkout` only if the user approved the agent starting checkouts.
+
+ ```ts
+ const res = await fetch(`${AIR_API}/v2/auth/agent/keys/partner`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ "x-partner-id": PARTNER_ID,
+ "x-partner-access-token": partnerAccessToken,
+ "x-partner-jwt": partnerJwt,
+ },
+ body: JSON.stringify({
+ scope: "credentials.verify",
+ nickname: "Coffee agent",
+ }),
+ });
+ const { agentApiKey } = await res.json();
+ ```
+
+ `agentApiKey` is returned only once. Store it encrypted on your backend.
+ </Step>
+ <Step title="Create a session for the purchase">
+ Exchange the agent key for an agent JWT. The JWT expires after 15 minutes and has no refresh token.
+
+ ```ts
+ const res = await fetch(`${AIR_API}/v2/auth/agent/session`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ "x-partner-id": PARTNER_ID,
+ "x-agent-api-key": agentApiKey,
+ },
+ body: JSON.stringify({ scope: "openid credentials.verify" }),
+ });
+ const { accessToken } = await res.json();
+ ```
+ </Step>
+ <Step title="Verify gold membership">
+ Run the gold membership verification program on the Credential API. Disclose only what the merchant needs to apply the benefit.
+
+ ```ts
+ const res = await fetch(`${CREDENTIAL_API}/v2/credentials/verify-by-agent`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ Authorization: `Bearer ${accessToken}`,
+ },
+ body: JSON.stringify({
+ programId: "<gold-membership-program-id>",
+ fieldsToDisclose: "*",
+ }),
+ });
+ const { verificationResult } = await res.json();
+
+ if (verificationResult.status !== "Compliant") {
+ // NotFound or Non-Compliant: continue at the list price (HK$40)
+ }
+ ```
+
+ `status` is `Compliant`, `Non-Compliant`, or `NotFound`. A `502 CREDENTIAL_STORAGE_UNAVAILABLE` response means credential storage could not be read. It does not mean the user lacks the credential.
+ </Step>
+ <Step title="Get the member price">
+ Send the result and the presentation to the merchant in the format it accepts. The merchant verifies the evidence and applies its own benefit rule. See [Checking proofs](/merchants/checking-proofs).
+
+ The merchant-side interface for this example is coming soon.
+ </Step>
+ <Step title="Pay within the limit">
+ The agent checks that HK$36 is within the HK$40 limit, then pays. Payment code for x402 and for card payments is coming soon. See [Payments overview](/agent-builders/payments/overview).
+ </Step>
+</Steps>
+
+## Repository
+
+Repository link coming soon.
+
+## Next steps
+
+- [Earn loyalty on a purchase](/examples/retail/earn-loyalty-on-a-purchase)
+- [Offers and eligibility](/concepts/offers-and-eligibility)
+- [Presenting proofs](/agent-builders/presenting-proofs)
+- [Payment and agent protocols](/architecture/payment-and-agent-protocols)

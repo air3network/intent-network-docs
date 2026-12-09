@@ -1,0 +1,304 @@
+---
+title: "Agent builder quickstart"
+description: "Learn how to bind an agent to a user's AIR Account, create a scoped session, verify a customer credential, and mint a merchant checkout token in the sandbox."
+keywords: ["quickstart", "agent builder", "bind agent", "agent session", "verify credential", "checkout token", "sandbox"]
+---
+
+This quickstart walks through four AIR API operations that enable an agent to represent a user during a supported merchant interaction:
+
+1. **Bind an agent.** Create an agent key associated with the user's AIR Account after obtaining consent.
+2. **Create an agent session.** Exchange the agent key for a short-lived, scoped JWT.
+3. **Verify a credential.** Generate a presentation for a merchant-requested claim, such as membership tier.
+4. **Mint a checkout token.** Provide a supported merchant with an audience-restricted token identifying the user.
+
+After the frontend sign-in and consent flow, all four AIR API operations run on your backend against the sandbox hosts. The resulting checkout token identifies the user; it does not authorize ordering or payment.
+
+```mermaid
+sequenceDiagram
+ actor U as User
+ participant FE as Your frontend
+ participant BE as Your agent backend
+ participant AIR as AIR API
+ participant CR as Credential API
+ participant M as Merchant
+ U->>FE: Sign in with AIR Kit, approve agent and scopes
+ FE->>BE: Partner access token
+ BE->>AIR: 1. Bind agent key
+ AIR-->>BE: agentApiKey (shown once)
+ BE->>AIR: 2. Create agent session
+ AIR-->>BE: Agent JWT (15 min)
+ M-->>BE: Nonce and accepted programId
+ BE->>CR: 3. Verify credential
+ CR-->>BE: Compliant + presentation
+ BE->>M: Presentation
+ BE->>AIR: 4. Create checkout session
+ AIR-->>BE: Checkout JWT (aud = merchant)
+ BE->>M: Checkout JWT
+```
+
+## Before you start
+
+Before starting the integration, ensure you have the following:
+
+- A **Partner ID** and a **partner login key** with a published JWKS endpoint. See [SDK authentication](https://docs.air3.com/get-started/authentication/sdk-auth) in the AIR docs.
+- **AIR Kit** integrated into your frontend, with users signing in through [`login`](https://docs.air3.com/get-started/authentication/login).
+- A **consent screen** identifying the agent and every requested scope before binding. See [User consent](/agent-builders/user-consent).
+- **Agent keys enabled** for your partner account. If this capability is disabled, AIR API calls return `403 AGENT_KEYS_DISABLED`. Contact the AIR team to enable them and confirm environment access.
+- A **verification program ID** accepted by the merchant and a **checkout target** for that merchant. Obtain both from the merchant or the AIR team.
+
+## Set your environment
+
+The integration uses two API hosts: the AIR API for agent binding, sessions, and checkout tokens; and the Credential API for credential operations. Configure the sandbox endpoints for this quickstart.
+
+```bash .env
+AIR_API=https://air.api.sandbox.air3.com
+CREDENTIAL_API=https://credential-testnet.api.sandbox.air3.com
+PARTNER_ID=<your-partner-id>
+```
+
+| Environment | `AIR_API` (keys, session, checkout) | `CREDENTIAL_API` (list, verify) |
+| --- | --- | --- |
+| Sandbox | `https://air.api.sandbox.air3.com` | `https://credential-testnet.api.sandbox.air3.com` |
+| Production | `https://air.api.air3.com` | `https://credential-mainnet.api.air3.com` |
+
+<Warning>
+ Keep `agentApiKey`, your partner login key, and `x-partner-jwt` on your backend. Never expose these values to the browser or embed them in frontend JavaScript.
+</Warning>
+
+## Integration steps
+
+<Steps>
+ <Step title="Forward the user's access token to your backend">
+ After the user signs in and approves the agent and its requested scopes, retrieve the partner access token in your frontend. Forward it to your backend over an authenticated channel. Your backend must have a reliable record of the scopes the user approved. The following example forwards the token only; it assumes the approved scopes are already available to your backend.
+
+ ```ts Frontend
+ const { token } = await airService.getAccessToken();
+ await fetch("/api/agent/bind", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ partnerAccessToken: token }),
+ });
+ ```
+
+ The partner access token identifies the user. All remaining integration steps run on your backend.
+ </Step>
+
+ <Step title="Bind the agent to the user">
+ Call [Bind an agent](https://docs.air3.com/api-reference/agents/bind-agent-key) using the user's partner access token and a freshly signed partner JWT. Sign `x-partner-jwt` with the same key used for AIR Kit login.
+
+ Request only the scopes approved by the user. The examples below assume the user approved all three listed scopes. Include `commerce.checkout` only if the user has approved the agent initiating supported merchant checkouts.
+
+ <CodeGroup>
+ ```ts TypeScript
+ const res = await fetch(`${AIR_API}/v2/auth/agent/keys/partner`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ "x-partner-id": PARTNER_ID,
+ "x-partner-access-token": partnerAccessToken,
+ "x-partner-jwt": partnerJwt,
+ },
+ body: JSON.stringify({
+ scope: "credentials.read credentials.verify commerce.checkout",
+ nickname: "Shopping agent",
+ }),
+ });
+ const agent = await res.json();
+ // Store agent.agentApiKey encrypted, alongside agent.id
+ ```
+
+ ```bash cURL
+ curl -X POST "$AIR_API/v2/auth/agent/keys/partner" \
+ -H "Content-Type: application/json" \
+ -H "x-partner-id: $PARTNER_ID" \
+ -H "x-partner-access-token: $PARTNER_ACCESS_TOKEN" \
+ -H "x-partner-jwt: $PARTNER_JWT" \
+ -d '{
+ "scope": "credentials.read credentials.verify commerce.checkout",
+ "nickname": "Shopping agent"
+ }'
+ ```
+ </CodeGroup>
+
+ A successful binding returns HTTP `201`. AIR includes `openid` in the granted scope.
+
+ ```json
+ {
+ "id": "3f1a9c8e-2b7d-4f60-a1c5-e9b8d7f6a4c2",
+ "publicKey": null,
+ "createdAt": "2026-08-19T12:00:00.000Z",
+ "scope": "openid credentials.read credentials.verify commerce.checkout",
+ "nickname": "Shopping agent",
+ "partnerId": "11111111-2222-4333-8444-555555555555",
+ "agentApiKey": "air_ag_<secret>"
+ }
+ ```
+
+ AIR returns `agentApiKey` only once. Store it securely in encrypted backend storage alongside the agent ID. If the key is lost, [rotate the key](https://docs.air3.com/api-reference/agents/rotate-agent-key).
+
+ Scopes are fixed at binding time. To expand the scope set, obtain user approval, bind a new key, and revoke the previous key.
+ </Step>
+
+ <Step title="Create a scoped agent session">
+ Use [Create an agent session](https://docs.air3.com/api-reference/agents/create-agent-session) to exchange the agent API key for a short-lived agent JWT. Request only the scopes required for the operation.
+
+ <CodeGroup>
+ ```ts TypeScript
+ const res = await fetch(`${AIR_API}/v2/auth/agent/session`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ "x-partner-id": PARTNER_ID,
+ "x-agent-api-key": agentApiKey,
+ },
+ body: JSON.stringify({ scope: "openid credentials.verify" }),
+ });
+ const { accessToken, user } = await res.json();
+ ```
+
+ ```bash cURL
+ curl -X POST "$AIR_API/v2/auth/agent/session" \
+ -H "Content-Type: application/json" \
+ -H "x-partner-id: $PARTNER_ID" \
+ -H "x-agent-api-key: $AGENT_API_KEY" \
+ -d '{ "scope": "openid credentials.verify" }'
+ ```
+ </CodeGroup>
+
+ ```json
+ {
+ "accessToken": "<agent JWT>",
+ "user": {
+ "id": "018f9a2b-7c3d-7e10-9a4b-2c1d5e6f7a8b",
+ "abstractAccountAddress": "0x…"
+ }
+ }
+ ```
+
+ The agent JWT expires after 15 minutes and does not have a refresh token. Create a new session when the token expires. Requests for scopes outside the bound set return `403 AGENT_SCOPE_DENIED`.
+ </Step>
+
+ <Step title="Verify the merchant-requested credential">
+ Obtain a single-use nonce and the merchant's accepted `programId`. Call [Verify a credential](https://docs.air3.com/api-reference/agents/verify-credential-by-agent) on the Credential API, using the agent JWT as the bearer token. This endpoint accepts agent JWTs only.
+
+ <CodeGroup>
+ ```ts TypeScript
+ const res = await fetch(`${CREDENTIAL_API}/v2/credentials/verify-by-agent`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ Authorization: `Bearer ${accessToken}`,
+ },
+ body: JSON.stringify({
+ programId: merchantProgramId,
+ fieldsToDisclose: ["tier"],
+ nonce: merchantNonce,
+ }),
+ });
+ const { verificationResult } = await res.json();
+ ```
+
+ ```bash cURL
+ curl -X POST "$CREDENTIAL_API/v2/credentials/verify-by-agent" \
+ -H "Content-Type: application/json" \
+ -H "Authorization: Bearer $AGENT_JWT" \
+ -d '{
+ "programId": "<merchant-accepted program>",
+ "fieldsToDisclose": ["tier"],
+ "nonce": "<merchant challenge>"
+ }'
+ ```
+ </CodeGroup>
+
+ ```json
+ {
+ "verificationResult": {
+ "status": "Compliant",
+ "verifiablePresentation": {
+ "@context": ["https://www.w3.org/2018/credentials/v1"],
+ "type": ["VerifiablePresentation"],
+ "holder": "did:…",
+ "verifiableCredential": ["<issuer-jwt>~<disclosure: tier>~<kb-jwt>"]
+ }
+ }
+ }
+ ```
+
+ - `status` returns `Compliant`, `Non-Compliant`, or `NotFound`. The `verifiablePresentation` field is present only when the status is `Compliant`.
+ - Include the merchant's `nonce`. It is required for credentials containing `cnf.jwk`, which is present in every AIR-issued SD-JWT credential. The key-binding JWT (KB-JWT) binds the presentation to the merchant's challenge.
+ - Forward the compact SD-JWT presentation to the merchant for independent verification. See [Presenting proofs](/agent-builders/presenting-proofs).
+ </Step>
+
+ <Step title="Mint a merchant checkout token">
+ If the user approved `commerce.checkout`, call [Create a checkout session](https://docs.air3.com/api-reference/agents/create-checkout-session). In this request, `scope` identifies the merchant checkout target rather than an agent permission scope. Use the target assigned to the merchant. The API reference lists the supported values.
+
+ <CodeGroup>
+ ```ts TypeScript
+ const res = await fetch(`${AIR_API}/v2/auth/agent/checkout-session`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ "x-partner-id": PARTNER_ID,
+ "x-agent-api-key": agentApiKey,
+ },
+ body: JSON.stringify({ scope: CHECKOUT_TARGET }),
+ });
+ const { accessToken: checkoutJwt } = await res.json();
+ ```
+
+ ```bash cURL
+ curl -X POST "$AIR_API/v2/auth/agent/checkout-session" \
+ -H "Content-Type: application/json" \
+ -H "x-partner-id: $PARTNER_ID" \
+ -H "x-agent-api-key: $AGENT_API_KEY" \
+ -d '{ "scope": "<checkout-target>" }'
+ ```
+ </CodeGroup>
+
+ ```json
+ {
+ "accessToken": "<checkout JWT>",
+ "user": { "id": "018f9a2b-…", "abstractAccountAddress": "0x…" }
+ }
+ ```
+
+ The checkout JWT contains the user's AIR Account address, and its `aud` identifies the merchant mapped to the checkout target. Deliver the token only to that merchant. The AIR and Credential APIs do not accept the checkout JWT as an API access token.
+
+ The checkout token **identifies the user to the merchant**. It does not authorize an order or payment. Ordering and payment require the applicable approval and authorization mechanisms within the merchant's own checkout flow.
+ </Step>
+</Steps>
+
+## Error handling
+
+| Response | Meaning | What to do |
+| --- | --- | --- |
+| `200` with `status: "NotFound"` | The user has no matching credential | Offer credential issuance or return the standard price. |
+| `200` with `status: "Non-Compliant"` | A credential was found, but it does not satisfy the verification conditions | Return the standard price. |
+| `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be accessed | Retry the operation. Do not interpret a storage error as an eligibility failure. |
+| `403 AGENT_KEYS_DISABLED` | Agent keys are not enabled for your partner account | Contact the AIR team. |
+| `403 AGENT_SCOPE_DENIED` | The requested session scope exceeds the bound scope set | Request a permitted subset of scopes or bind a new key after obtaining approval. |
+| `401` on the Credential API | The agent JWT has expired or is invalid | Create a new session. |
+| `409 CONFLICT_REQUEST` on bind | The user has reached the per-user agent key limit | Revoke an agent key the user no longer uses before binding another. |
+
+For the complete list of response statuses and error codes, see [Errors](/reference/errors).
+
+## Disconnect an agent
+
+When a user disconnects an agent, rotate the key, then revoke it. Rotation invalidates previously issued agent JWTs, while revocation prevents new sessions. See [Manage agent keys](https://docs.air3.com/api-reference/agents/list-agent-keys) in the AIR docs.
+
+## Next steps
+
+<CardGroup cols={2}>
+ <Card title="How it works" icon="diagram-project" href="/agent-builders/how-it-works">
+ See how the calls you just made fit into one purchase journey, and which party verifies what.
+ </Card>
+ <Card title="User consent" icon="user-check" href="/agent-builders/user-consent">
+ Get the user's approval before you bind an agent, and explain what each scope allows.
+ </Card>
+ <Card title="Merchant quickstart" icon="store" href="/quickstarts/merchant">
+ Understand the verification steps performed by the merchant.
+ </Card>
+ <Card title="Agent API reference" icon="code" href="https://docs.air3.com/api-reference/agents/introduction">
+ Explore the API endpoints, required headers, and error responses on docs.air3.com.
+ </Card>
+</CardGroup>

@@ -1,0 +1,46 @@
+---
+title: "Earn loyalty on a purchase"
+description: "See how a user earns loyalty rewards after their agent completes a purchase on their behalf."
+keywords: ["loyalty", "rewards", "earn", "points", "agent buy"]
+---
+
+<Info>This page is in progress.</Info>
+
+## What this page will cover
+
+This example will show Earn, the final Agent Buy step: after the agent pays, the user receives rewards for the purchase. It will explain how the purchase is linked to the user's AIR Account and how rewards are issued under the program's rules. The earning flow, the campaign setup, and the API calls that issue rewards are not yet documented.
+
+## What it shows
+
+An agent completes a purchase within the limits the user approved. The merchant's loyalty program then credits the user with rewards for that purchase.
+
+## Diagram
+
+```mermaid
+sequenceDiagram
+ participant User
+ participant Agent as User's agent
+ participant Merchant
+ participant Loyalty as Loyalty program
+ Agent->>Merchant: Complete the purchase within the approved limits
+ Merchant->>Loyalty: Report the purchase
+ Loyalty-->>User: Credit rewards under the program's rules
+```
+
+## Run it
+
+Coming soon.
+
+## Code walkthrough
+
+Coming soon.
+
+## Repository
+
+Repository link coming soon.
+
+## Next steps
+
+- [Earning rewards](/agent-builders/earning-rewards)
+- [Hotel booking via intent](/examples/travel/hotel-booking-via-intent)
+- [What is AIR Loyalty](https://docs.air3.com/products/loyalty/what-is-air-loyalty)

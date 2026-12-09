@@ -1,0 +1,86 @@
+---
+title: "Getting ready for UCP"
+description: "Check how ready your store is for AI shopping agents, see what the Universal Commerce Protocol (UCP) requires, and get help implementing it."
+keywords: ["UCP", "UCP readiness", "readiness check", "UCP Registry", "merchants", "UCP profile", "AI shopping agents"]
+---
+
+Getting ready for the Universal Commerce Protocol (UCP) means making your store readable and usable by AI agents. You publish a UCP profile, declare what agents can do in your store, and connect your checkout.
+
+Start by checking where your store stands today. If UCP is new to you, read [What is UCP ?](/sellers/what-is-ucp) first.
+
+<Card title="Check your UCP readiness" icon="clipboard-check" href="https://air-ucp-registry.netlify.app/readiness" cta="Run a free check" arrow>
+  Enter your store's website and get a readiness score. The check is free, and you don't need an account to see your score.
+</Card>
+
+## What the check looks at
+
+The readiness check reads your store the way an AI agent would. It covers eight areas.
+
+| What is checked | Why it matters | How to get ready |
+| --- | --- | --- |
+| UCP profile at `/.well-known/ucp` | An agent reads this file first to learn what your store supports. | Publish a JSON profile at this path on your store's domain, served over HTTPS without redirects. |
+| Protocol version and validity | An agent can only work with a profile it can parse and a version it supports. | Declare a dated UCP version, and include the required services and payment handlers sections. |
+| Agent capabilities: catalog, cart, checkout, and orders | Capabilities define what an agent can do in your store. | Declare each capability you support, starting with at least one shopping capability. |
+| Checkout type and payment methods | An agent needs to know how your checkout runs and how the customer can pay. | Declare the payment handlers you accept, and connect them to your payment provider. |
+| Store platform | How you add UCP depends on what your store runs on. | Follow the path for your setup in [How to get ready](#how-to-get-ready). |
+| AI crawler access in `robots.txt` | An agent can't use a store it isn't allowed to reach. | Review your `robots.txt` rules for AI crawlers. |
+| Product data agents can read | An agent needs product names, prices, and availability it can read reliably. | Make sure your product pages expose this data in a form agents can read. |
+| Eligibility for the UCP Registry | A listing lets people and agents find your store among UCP merchants. | Publish a valid UCP profile and raise your readiness score. |
+
+## How the readiness check works
+
+<Steps>
+  <Step title="Enter your website">
+    Paste your store's homepage or any store page, and run the check.
+  </Step>
+  <Step title="Get your score">
+    You get a readiness score out of 100.
+  </Step>
+  <Step title="Open the full report">
+    Sign in with your AIR Account to see what the check found in each area and what to do next.
+  </Step>
+  <Step title="Submit your store or get help">
+    If your store is eligible, you can submit it to the UCP Registry. You can also ask the AIR team for help from your report.
+  </Step>
+</Steps>
+
+The UCP Registry is an open merchant registry built by AIR. It is an independent registry, not an official registry of the protocol. A listing shows that a valid profile was reachable at the last check. It doesn't guarantee a successful purchase.
+
+## How to get ready
+
+### Your store runs on a commerce platform
+
+Your platform may publish a UCP profile for the stores it hosts. Check your platform's documentation, then run the readiness check to confirm what agents see.
+
+### Your store is custom-built
+
+You implement UCP yourself. At a minimum:
+
+1. Publish your profile at `/.well-known/ucp` over HTTPS, without redirects.
+2. Declare the UCP version, your services, and your payment handlers in the profile.
+3. Implement at least one shopping capability, such as checkout, on a supported transport. REST is the core transport.
+4. Return the capabilities you and the agent share in every response.
+5. Publish your signing keys in the profile, and sign the webhooks you send.
+
+For the full requirements, see the [specification](https://ucp.dev/latest/specification/overview/) on ucp.dev.
+
+## Get help
+
+<CardGroup cols={2}>
+  <Card title="Check your UCP readiness" icon="clipboard-check" href="https://air-ucp-registry.netlify.app/readiness" cta="Run a free check" arrow>
+    See your score and what to fix first.
+  </Card>
+  <Card title="Talk to the AIR team" icon="handshake" href="https://air3.com/partner-with-us" cta="Contact us" arrow>
+    Learn more about UCP, or get help implementing it for your store.
+  </Card>
+</CardGroup>
+
+<Note>
+  UCP readiness prepares your store for AI shopping agents in general. Merchant integration with Intent Network is not open yet. To register your interest, [join the waitlist](https://waitlist.intentnetwork.io).
+</Note>
+
+## Related
+
+- [What is UCP ?](/sellers/what-is-ucp)
+- [Making your product available](/sellers/making-your-product-available)
+- [Fees](/merchants/fees)

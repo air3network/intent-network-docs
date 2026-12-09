@@ -1,0 +1,59 @@
+---
+title: "Loan quotes from licensed lenders"
+description: "See how a borrower's agent requests loan quotes from several lenders in one request using reusable credentials, and accepts quotes only from lenders that prove they are licensed."
+keywords: ["loan quotes", "lenders", "licensed", "KYC", "income", "credit", "reusable credentials"]
+---
+
+## What it shows
+
+Today, a borrower comparing loans starts over with every bank. Each lender asks for the same payslips, tax returns, credit checks, and forms. Each lender also sets its own price, and quotes can differ widely for the same borrower and the same loan.
+
+In this example, the borrower describes what they need in a single request. Their agent holds their identity, income, and credit record as reusable credentials. Each lender can verify the proofs the borrower approves in seconds, without documents being exchanged.
+
+This example describes a planned flow. Publishing a request through Intent Network and verifying a lender's credential are not live yet.
+
+Verification works in both directions:
+
+| Side | What it proves | Why it matters |
+| --- | --- | --- |
+| Borrower | Identity, income, and credit record, as credentials the borrower approves sharing | Lenders can quote without collecting the same documents again. |
+| Lender | That it is a licensed lender | The borrower's agent disregards any lender that cannot prove it. This filters out unsolicited quotes, fraudulent quotes, and quotes from lenders the borrower would not trust. |
+
+The borrower's agent compares the quotes against the borrower's rules and asks the borrower to approve one.
+
+## Diagram
+
+```mermaid
+sequenceDiagram
+ participant U as Borrower
+ participant A as Borrower's agent
+ participant N as Intent Network
+ participant L as Lender agents
+ U->>A: Describe the loan
+ A->>N: Publish one request
+ N->>L: Deliver the request to lender agents
+ L->>A: Request identity, income, and credit proofs
+ U->>A: Approve sharing
+ A->>L: Present approved proofs
+ L->>A: Return quotes with proof of a lending license
+ A->>A: Discard quotes without a valid license proof and rank the rest
+ A->>U: Present the top-ranked quote for approval
+```
+
+## Run it
+
+Coming soon.
+
+## Code walkthrough
+
+Coming soon. The borrower's proofs use the same verification calls as [Presenting proofs](/agent-builders/presenting-proofs). How a lender proves it is licensed will be covered in [Merchant credentials](/merchants/merchant-credentials).
+
+## Repository
+
+Repository link coming soon.
+
+## Next steps
+
+- [Proofs and disclosure](/concepts/proofs-and-disclosure)
+- [Trust model](/concepts/trust-model)
+- [Selective disclosure](https://docs.air3.com/products/identity/selective-disclosure)

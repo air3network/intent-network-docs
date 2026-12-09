@@ -1,0 +1,105 @@
+---
+title: "Work with these docs in your coding agent"
+sidebarTitle: "Docs in your coding agent"
+description: "Give your coding agent the Intent Network and AIR documentation through the Docs MCP server, the docs skill, or static llms.txt files."
+keywords: ["MCP", "Model Context Protocol", "docs MCP", "skills", "agent skills", "llms.txt", "llms-full.txt", "static docs", "Cursor", "VS Code", "coding agent"]
+---
+
+import McpTabs from "/snippets/mcp-connection-tabs.mdx";
+import AiStaticDocs from "/snippets/ai-static-docs.mdx";
+
+Your coding agent can read the Intent Network and AIR documentation in three ways. You can combine them.
+
+| Option | What it provides | When to use it |
+| --- | --- | --- |
+| **Docs MCP** | Searchable Intent Network and AIR documentation | Start here for current reference material. |
+| **Docs skill** | Integration workflows and checks | Add it alongside the Docs MCP server for guidance while you build. |
+| **Static docs** | Documentation files that you attach or index | Use them when your tool can't connect through MCP. |
+
+<Tabs>
+  <Tab title="Docs MCP" icon="plug">
+    The Intent Network docs MCP server gives your coding agent searchable access to the current version of this site. Your agent can look up concepts, flows, and quickstarts while it plans and writes your integration.
+
+    ## Add the Intent Network docs MCP
+
+    Add the following server to your tool, then follow the steps for that tool:
+
+    ```text
+    https://docs.intentnetwork.io/mcp
+    ```
+
+    <McpTabs />
+
+    For any other MCP-compatible tool, add the URL as a remote HTTP MCP server in the tool's connection settings.
+
+    ## Also add the AIR docs MCP
+
+    Intent Network is built on AIR. The reference for AIR Kit, AIR Identity, and the Agent API, including endpoints, headers, scopes, and errors, is published on [docs.air3.com](https://docs.air3.com). Add the AIR docs MCP server as well, so your agent can look up exact request and response formats:
+
+    ```text
+    https://docs.air3.com/mcp
+    ```
+
+    Follow the same steps as for the Intent Network server, using a different name and URL:
+
+    | Tool | How to add it |
+    | --- | --- |
+    | Cursor | Add an `AIR` entry with `"url": "https://docs.air3.com/mcp"` under `mcpServers` in `mcp.json`. |
+    | VS Code | Add an `AIR` entry with `"type": "http"` and `"url": "https://docs.air3.com/mcp"` under `servers` in `.vscode/mcp.json`. |
+
+    For the complete setup, see [Connect your agent](https://docs.air3.com/products/agents/integrating-using-ai) in the AIR docs.
+
+    ## Try your first prompt
+
+    After you connect both servers, give your agent a specific task and state which server covers each part of it:
+
+    ```text
+    Use the Intent Network docs MCP to understand the agent builder flow,
+    and the AIR docs MCP for exact Agent API requests. Help me bind an agent
+    to a signed-in user from my backend. Check my framework and existing
+    auth first, then explain the changes before you make them.
+    ```
+
+    Include your framework and a description of what you have already built.
+  </Tab>
+
+  <Tab title="Docs skill" icon="wand-magic-sparkles">
+    A docs skill packages integration workflows and checks that your coding agent loads while it works. Use it together with the Docs MCP server. The MCP server gives your agent current reference material, and the skill guides how the agent applies that material to your integration.
+
+    ## Install the skills
+
+    For tools that support [Agent Skills](https://agentskills.io/home), install the Intent Network docs skill:
+
+    ```bash
+    npx skills add https://docs.intentnetwork.io
+    ```
+
+    Then install the AIR docs skill, which covers AIR Kit, AIR Identity, and the Agent API:
+
+    ```bash
+    npx skills add https://docs.air3.com
+    ```
+
+    For each command, select your agent in the CLI to complete the installation.
+  </Tab>
+
+  <Tab title="Static docs" icon="file-lines">
+    This site publishes two plain-text files for AI tools.
+
+    - `https://docs.intentnetwork.io/llms.txt`
+    - `https://docs.intentnetwork.io/llms-full.txt`
+
+    <AiStaticDocs />
+
+    ## Keep the files current
+
+    Downloaded files don't update when the documentation changes. Download them again before you start a new integration task, or switch to the Docs MCP server once your tool supports it.
+
+    The AIR docs publish the same pair of files for AIR Kit, AIR Identity, and the Agent API: `https://docs.air3.com/llms.txt` and `https://docs.air3.com/llms-full.txt`. For setup instructions, see [Connect your agent](https://docs.air3.com/products/agents/integrating-using-ai) in the AIR docs.
+  </Tab>
+</Tabs>
+
+## Next steps
+
+- [Agent builder quickstart](/quickstarts/agent-builder)
+- [Merchant quickstart](/quickstarts/merchant)

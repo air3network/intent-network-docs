@@ -1,0 +1,85 @@
+---
+title: "User consent"
+description: "Learn how to obtain a user's approval before binding an agent, explain what each scope allows, and let users review and disconnect connected agents."
+keywords: ["user consent", "bind agent", "scopes", "disconnect agent", "revoke agent key", "delegation"]
+---
+
+Your agent acts for a user only within the authority the user grants. In the current Agent APIs, that authority is the set of scopes on the agent's key. Your app is responsible for the step in which the user grants it.
+
+## Ask for consent before binding
+
+The bind request has no user-facing approval step. Before you bind an agent, complete the following steps in your app:
+
+<Steps>
+ <Step title="Identify the agent that is connecting">
+ Display the same nickname you will use to bind the agent, so the user can recognize it later.
+ </Step>
+ <Step title="Explain each scope in plain language">
+ | Scope | Tell the user the agent can |
+ | --- | --- |
+ | `credentials.read` | See which credentials they hold, such as the issuer and credential type. |
+ | `credentials.verify` | Check their credentials against a merchant's verification program and share the result, including any claims the program discloses. |
+ | `commerce.checkout` | Start a checkout with a supported merchant, which receives their AIR Account address. |
+ </Step>
+ <Step title="Bind only the scopes the user approved">
+ Request exactly the approved scopes, and keep a record of the approval.
+ </Step>
+</Steps>
+
+Scopes are fixed at binding time. To add a scope later, obtain the user's approval again, bind a new key with the expanded scope set, and revoke the previous key.
+
+The bind call itself is covered in the [Agent builder quickstart](/quickstarts/agent-builder). For endpoint details, see [Bind an agent](https://docs.air3.com/api-reference/agents/bind-agent-key).
+
+## Request purchase authority separately
+
+Permission to present a loyalty tier allows your agent to obtain a member price. Placing an order and paying require separate permission. With the Agent APIs, this means you bind `commerce.checkout` only when the user wants the agent to initiate supported merchant checkouts.
+
+The `commerce.checkout` scope lets the agent pass the user's identity to a supported merchant checkout. It does not authorize an order or payment, which follow the merchant's own approval and payment flow.
+
+When the task changes, ask again. For example, an agent permitted to compare hotel prices should ask before it books a non-refundable room.
+
+## Share only what the task needs
+
+| Information | Example | What the merchant learns |
+| --- | --- | --- |
+| Proof of membership | The user is a Gold member | The condition is met. The full membership history is not disclosed. |
+| Approved disclosure | The user's loyalty tier | The specific claim the user approved sharing. |
+| User context | A seat preference | A hint for personalization. It is not an issuer-verified fact. |
+
+Proving one fact does not grant access to the user's full profile. See [Proofs and disclosure](/concepts/proofs-and-disclosure).
+
+## Let users review and disconnect agents
+
+Provide a place in your product where users can review and remove connected agents.
+
+| User action | Call |
+| --- | --- |
+| See connected agents | [List bound agents](https://docs.air3.com/api-reference/agents/list-agent-keys) returns the keys your partner bound for this user. |
+| Rename an agent | [Update the nickname](https://docs.air3.com/api-reference/agents/update-agent-key-nickname). |
+| Disconnect an agent | [Rotate the key](https://docs.air3.com/api-reference/agents/rotate-agent-key), then [revoke it](https://docs.air3.com/api-reference/agents/revoke-agent-key). |
+
+<Warning>
+ Revoking a key prevents new sessions. It is not documented as invalidating agent JWTs that were already issued. Rotation invalidates those JWTs, so rotate the key first and then revoke it to disconnect an agent immediately.
+</Warning>
+
+AIR Kit also provides agent key calls that run in the user's own session: `getAgentKeys`, `registerAgentKey`, and `removeAgentKey`. See the [Web SDK reference](https://docs.air3.com/api-reference/sdk-reference).
+
+Disconnecting an agent does not reverse completed purchases or recall claims that were already disclosed.
+
+## Match authority to the task
+
+- **One task:** Obtain the proof for a single interaction, and let the authority end with it.
+- **One session:** Keep the approved scope across a multi-step shopping or booking flow.
+- **An ongoing relationship:** Define renewal, expiry, withdrawal, and approval for repeated actions.
+
+Remembering a conversation or a preference does not extend your agent's authority. Scheduled purchases and standing spending mandates are not supported.
+
+## Planned: delegation credentials
+
+Delegation credentials are not yet released. A delegation credential is intended to record a user's grant to a specific agent for a specific task: the permitted claims, the receiving merchant, the duration, and the permitted action. The merchant would verify it alongside the user's claims. See [Delegation and mandates](/concepts/delegation-and-mandates).
+
+## Next steps
+
+- [Spending limits](/agent-builders/spending-limits)
+- [Scopes](/reference/scopes)
+- [Delegation and consent](https://docs.air3.com/products/agents/delegation-and-consent) on docs.air3.com

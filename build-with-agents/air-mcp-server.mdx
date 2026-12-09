@@ -1,0 +1,90 @@
+---
+title: "Adding AIR Agent MCP"
+description: "Connect your agent to AIR Agent MCP, the Model Context Protocol connection that exposes supported AIR identity and buying tools at runtime."
+keywords: ["AIR Agent MCP", "AIR MCP server", "AIR Agent Console", "runtime MCP", "Model Context Protocol", "agent tools", "identity tools", "buying tools"]
+---
+
+AIR is Intent Network's agentic identity partner. It gives an agent a recognized identity bound to the user it acts for, and lets the agent present user-approved proofs that a merchant can verify on its own.
+
+AIR Agent MCP is the Model Context Protocol (MCP) connection that exposes supported AIR tools to AI agents. Once your agent connects, it can call AIR's identity and buying tools as part of a task the user sets.
+
+AIR Agent MCP is a runtime surface. It is separate from the [Docs MCP server](/build-with-agents/docs-in-your-coding-agent#docs-mcp), which gives your coding agent searchable access to this documentation while you build.
+
+<Note>
+ Connecting AIR Agent MCP does not mean every AIR capability is available to your agent. The tools you can call depend on what AIR supports today and on the permissions the user approved. See [Availability](/overview/availability).
+</Note>
+
+## Where to find it
+
+| What | Address | What it is for |
+| --- | --- | --- |
+| **AIR Agent MCP** | `https://agents.mcp.air3.com` | The URL you add to your agent. It is a remote MCP server that uses the Streamable HTTP transport. |
+| **AIR Agent Console** | [agents.air3.com](https://agents.air3.com) | Where you sign in, review what an agent is asking for, approve or deny it, and revoke it later. |
+
+## Connect your agent
+
+AIR Agent MCP uses OAuth. Your agent discovers the sign-in on its own, so you don't need an API key. After you add the URL, your agent shows a sign-in card that redirects you to the AIR Agent Console to authorize the requested scopes.
+
+See [Connect your agent](/buyers/connect-your-agent) for the steps in each agent.
+
+## How sign-in works
+
+<Steps>
+  <Step title="Start from your agent">
+    You add AIR Agent MCP, and your agent shows a sign-in card. Selecting it starts the OAuth flow and redirects you to the AIR Agent Console at [agents.air3.com](https://agents.air3.com).
+  </Step>
+  <Step title="Review the request">
+    You sign in with your AIR account. The console shows who is asking and exactly which scopes the agent is requesting.
+  </Step>
+  <Step title="Approve or deny">
+    When you approve, your agent gets access limited to the scopes you approved. When you deny, nothing is connected.
+  </Step>
+</Steps>
+
+Each agent you connect gets its own keys and its own entry in the console. Connecting a second agent does not affect the first. Access lasts until you [revoke it](/buyers/revoke-an-agent).
+
+## What your agent can do
+
+AIR Agent MCP groups its tools into two areas.
+
+| Area | What the tools are for |
+| --- | --- |
+| **Identity** | Act for a user who approved the agent, and present permitted identity or credential evidence for verification and eligibility checks. |
+| **Buying** | Find a supported purchase, prepare a checkout for the user to review, and complete it after the user confirms. |
+
+## What you approve
+
+The console lists each requested scope, in plain language, before you approve.
+
+| What the console shows | Scope | Your choice |
+| --- | --- | --- |
+| Confirm who you are | `openid` | Always included |
+| See which credentials you hold | `credentials.read` | Always included |
+| Verify your credentials | `credentials.verify` | Always included |
+| Check out purchases for you | `commerce.checkout` | Optional. You can untick it. |
+
+The checkout scope is separate from the others. An agent approved without it cannot complete a checkout. To add it later, connect the agent again and approve it. See [Scopes](/reference/scopes) for what each scope allows.
+
+## Verify the connection
+
+After you connect, ask your agent which tools it has available. The AIR Agent MCP tools appear in the list when the connection works.
+
+A tool that appears in the list can still return an error when you have not approved the permission it needs. See [Scopes](/reference/scopes) and [Errors](/reference/errors).
+
+## What a connection does not grant
+
+- **Approval is not open-ended spending.** A connected agent pays only for a purchase the user confirmed, within an amount the user approved with their passkey. It never receives the user's card number.
+- **An accepted offer is not a payment.** The user reviews the exact purchase terms, and checkout is a separate step. See [Payments overview](/agent-builders/payments/overview).
+- **A returned credential is not an accepted one.** Returning a credential alone does not prove that a verifier accepted it. The receiving business verifies the proof and applies its own rules. See [Presenting proofs](/agent-builders/presenting-proofs).
+
+## Choose between MCP and the Agent API
+
+| Surface | Use it when |
+| --- | --- |
+| **AIR Agent MCP** | Your agent runs in an MCP-compatible client or framework and you want it to call AIR tools directly. |
+| **[Agent API](https://docs.air3.com/api-reference/agents/introduction)** | You call AIR from your own backend and control each request. The [Agent builder quickstart](/quickstarts/agent-builder) uses this route. |
+
+## Next steps
+
+- [Buy with your agent](/buyers/buy-with-your-agent)
+- [Agent builder quickstart](/quickstarts/agent-builder)

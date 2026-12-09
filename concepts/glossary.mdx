@@ -1,0 +1,85 @@
+---
+title: "Glossary"
+description: "Find definitions of the terms used across Intent Network and the AIR Agent APIs."
+keywords: ["glossary", "terms", "definitions", "sealed offer", "board", "mandate"]
+---
+
+## Intent Network
+
+The public board, sealed offers, the buyer and merchant agent skills, fee sharing, and rewards are not live. The definitions in this section describe the planned network model.
+
+| Term | Definition |
+| --- | --- |
+| **Intent Network** | An agent-to-agent network of intents and offers, powered by AIR. Buyer takes control. Works with Visa and Mastercard. |
+| **Intent** | What a buyer wants, in their own words. The buyer's agent publishes it to the board as a request. |
+| **Request** | The structured form of a buyer's intent that the buyer's agent publishes to the board: a sentence or two describing what the buyer wants, a category, an area, and a needed-by date. It carries no budget, name, address, or card. See [Requests and boards](/concepts/requests-and-boards). |
+| **Board** | The public list of open requests, and the network's demand discovery and offer relay layer. Merchants see what the buyer wants, never who the buyer is. It relays sealed offers to the buyer's agent without exposing their contents. It is not a marketplace. |
+| **Sealed offer** | A private, binding, ready-to-pay offer, encrypted for the buyer's agent. The board and other merchants see only a count. See [Sealed offers](/concepts/sealed-offers). |
+| **Draft** | The public version of a request that the buyer's agent presents to the buyer before publishing. Nothing is published until the buyer approves. |
+| **Buyer's agent** | The agent that drafts a buyer's request, keeps the buyer's budget and personal details private, evaluates offers against the budget, and sends the buyer a link to select an offer. |
+| **Merchant's agent** | An agent a merchant deploys to read open requests, pass over those the merchant cannot serve, and respond with sealed offers built from the merchant's own catalog and checkout. |
+| **Buyer's rules** | Conditions the buyer's agent applies to offers, such as all-in prices only or verified merchants only. A merchant cannot pay to bypass them. |
+| **Distribution partner** | An application that hosts buyers' agents, such as a travel app, super app, or card program. It routes requests to the network and, under the planned fee model, receives a share of the fee on deals it brings. |
+| **Shared rewards** | The part of each deal fee that, under the planned fee model, is shared with the distribution partner that brought the deal and with the buyer. |
+| **Buyer agent skill** | An installable skill that lets an agent draft and publish requests, evaluate offers against the buyer's budget, and send the buyer a link. It runs in agents that can run programs, such as coding agents. |
+| **Merchant agent skill** | An installable skill that lets a merchant's agent find requests the merchant can serve and respond to each with a sealed offer built from the merchant's checkout. |
+
+## Identity and authority
+
+| Term | Definition |
+| --- | --- |
+| **Principal** | The user an agent acts for. |
+| **Mandate** | The scope, limits, and expiry the principal grants an agent, such as merchant restrictions and transaction caps. See [Delegation and mandates](/concepts/delegation-and-mandates). |
+| **Proof** | A fact the user approves sharing, such as KYC status or a membership tier, backed by an AIR credential. A proof is derived from a credential and presented for verification. See [Proofs and disclosure](/concepts/proofs-and-disclosure). |
+| **Credential** | An issuer-signed claim about a person or business, held by the subject and checked by a verifier. |
+| **Credential issuer** | A business that turns a fact it already knows, such as a membership tier, into a credential. |
+| **Merchant credential** | A credential showing that a merchant is a verified business. Merchant credential exchange on the network is not live. |
+| **Selective disclosure** | Sharing only the claims a verifier requests, instead of the whole credential. |
+| **Agent identity** | The identity of the agent performing an action. On its own, it does not show which user the agent represents. See [Agent identity](/concepts/agent-identity). |
+| **Agent binding** | The link between a user's AIR Account and an agent. In the Agent APIs, an agent key bound to the user with a set of scopes. |
+| **Delegation credential** | A credential recording the authority a user grants an agent for a specific task. **Not yet released.** |
+| **Eligibility** | Whether a user qualifies for an offer or benefit, based on credentials the merchant accepts and the merchant's own rules. See [Offers and eligibility](/concepts/offers-and-eligibility). |
+
+## AIR products
+
+| Term | Definition |
+| --- | --- |
+| **AIR** | Identity infrastructure for businesses and AI agents. Intent Network is built on it. |
+| **AIR Account** | A user's identity and the credentials they hold. |
+| **AIR Identity** | The AIR product that issues and verifies credentials. See the [AIR docs](https://docs.air3.com/products/identity/what-is-air-identity). |
+| **AIR Agent** | The AIR product that gives an agent a recognized identity and links it to the user it represents. See the [AIR docs](https://docs.air3.com/products/agents/what-is-air-agents). |
+| **Agent Verify** | The identity side of AIR Agent: evidence that a real, consenting user is behind an agent. |
+| **AIR Agent MCP** | The Model Context Protocol connection that exposes supported AIR tools to AI agents. Connecting it does not mean every AIR capability is available. See [AIR Agent MCP](/build-with-agents/air-mcp-server). |
+| **Agent Buy** | The AIR Agent product that extends identity and user-approved permissions across a purchase: discover, verify, offer, pay, earn. See [Agent Buy overview](/agent-builders/overview). |
+| **AIR Agent Pay** | The payment component of the commerce journey, through licensed payment partners. |
+| **AIR Money** | The AIR product that, with Agent Buy, is intended to support a budget an agent can spend under the principal's rules. The spendable budget is not live. |
+| **AIR Kit** | The AIR SDK for embedding AIR in an application. |
+
+## Agent APIs
+
+| Term | Definition |
+| --- | --- |
+| **Agent key** | The record of an agent binding on a user's AIR Account, with fixed scopes. |
+| **Agent API key** | The secret (`air_ag_…`) returned once at bind or rotate, sent in the `x-agent-api-key` header. |
+| **Agent session** | A short-lived session created from an agent key. It returns an agent JWT. |
+| **Agent JWT** | A 15-minute token, with no refresh, used to list and verify credentials. Its scope is a subset of the bound scopes. |
+| **Checkout JWT** | A short-lived token whose audience (`aud`) is a single merchant. Only that merchant accepts it. It identifies the user but does not authorize payment. |
+| **Scope** | A permission bound to an agent key: `credentials.read`, `credentials.verify`, or `commerce.checkout`. AIR adds `openid` automatically. A scope restricts what the agent can request from AIR and is not a spending mandate. See [Scopes](/reference/scopes). |
+| **Verification program** | The rules a receiving application sets for which claims and issuers it accepts. |
+| **Compliant, Non-Compliant, NotFound** | The possible results of a verification. `NotFound` means the user does not hold the required credential. |
+| **SD-JWT presentation** | The issuer-signed credential plus the disclosures a program requested, returned with a `Compliant` result. |
+| **Key-binding JWT** | A JWT in a presentation that binds it to a verifier's nonce, when the credential supports it. |
+| **Partner** | A business with an AIR partner account that integrates the Agent APIs. |
+
+## Protocols and standards
+
+| Term | Definition |
+| --- | --- |
+| **AP2** | The Agent Payments Protocol, led by Google, for agent payment authorization and mandates. |
+| **UCP** | The Universal Commerce Protocol. Sealed offers are designed as UCP checkouts. See [What is UCP ?](/sellers/what-is-ucp). |
+| **ACP** | The Agentic Commerce Protocol, from OpenAI and Stripe, for agent checkout. |
+| **x402** | A protocol for payments over HTTP. Used in AIR's testnet stablecoin demo. See [Member-price coffee](/examples/retail/member-price-coffee). |
+| **MCP** | The Model Context Protocol, which lets agents use external tools and data. Agents reach AIR tools through [AIR Agent MCP](/build-with-agents/air-mcp-server). |
+| **Visa Intelligent Commerce** | Visa's standard for agent payments by card. |
+| **Mastercard Agent Pay** | Mastercard's standard for agent payments by card. |
+| **SD-JWT** | Selective Disclosure JSON Web Token, a credential format that supports selective disclosure. |

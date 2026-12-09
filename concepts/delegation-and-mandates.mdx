@@ -1,0 +1,105 @@
+---
+title: "Delegation and mandates"
+description: "Understand how a principal grants an agent authority, what the Agent APIs enforce today, and how mandates are designed to add scope, limits, and expiry."
+keywords: ["delegation", "mandate", "principal", "consent", "scopes", "spending limits"]
+---
+
+An agent acts for a user only within the authority that user grants. The user is the **principal**. The authority they grant, including its scope, limits, and expiry, is the **mandate**.
+
+A counterparty, such as a merchant's agent, needs a way to evaluate that authority before it acts on a request. This page separates the controls the Agent APIs enforce today from mandate and delegation capabilities that are not yet released.
+
+## Four things a counterparty checks
+
+Consider the instruction "Buy my coffee, up to HK$40." Before acting on it, a merchant can check four things:
+
+| Check | Question | Example answer |
+| --- | --- | --- |
+| **Principal** | Who is behind the request? | A customer with a valid membership credential. |
+| **Agent** | Which agent is acting? | The agent identity linked to that customer. |
+| **Scope** | What is allowed? | Coffee only, at a chosen merchant, up to HK$40. |
+| **Validity** | Is it still authorized? | Within expiry, and the permission has not been withdrawn. |
+
+The user controls the permission, and the merchant receives the evidence it needs. This example is illustrative. The controls available in practice depend on the integration.
+
+## What the Agent APIs enforce today
+
+Today, an agent's authority is the set of scopes on its key. The following controls are live:
+
+| Control | Behavior |
+| --- | --- |
+| **Bound scopes** | An agent key is bound with scopes such as `credentials.read`, `credentials.verify`, and `commerce.checkout`. The agent cannot act outside them. |
+| **Session scopes** | Each agent session can request a subset of the bound scopes. |
+| **Session lifetime** | Agent JWTs expire after 15 minutes and have no refresh token. |
+| **Rotation** | Rotating a key issues a new API key and invalidates agent JWTs already issued for it. |
+| **Revocation** | Revoking a key stops new sessions for that agent. |
+| **Checkout audience** | A checkout token is valid only for its merchant. AIR and the Credential API reject it. |
+
+These controls restrict what an agent can request from AIR. They do not express a per-merchant, per-claim, or per-action grant, and they do not replace the receiving application's own checks. An API scope is not a spending mandate that a merchant can verify. See [Scopes](/reference/scopes).
+
+## Obtain consent before binding
+
+The bind request has no user-facing approval step. The application that binds the agent is responsible for obtaining consent. Before binding:
+
+1. Show the user which agent they are connecting.
+2. Explain each scope in plain language:
+
+ | Scope | The agent can |
+ | --- | --- |
+ | `credentials.read` | See which credentials the user holds, such as issuer and credential type. |
+ | `credentials.verify` | Check the user's credentials against a verification program and share the result, including any claims the program discloses. |
+ | `commerce.checkout` | Start a checkout with a supported merchant, which receives the user's AIR Account address. |
+
+3. Bind only the scopes the user approved, and keep a record of the approval.
+
+To widen an agent's scopes, ask the user again, bind a new key for the wider set, and revoke the old one. Give users a place to review and disconnect their agents. Removing access does not undo completed purchases or recall claims already disclosed. See [User consent](/agent-builders/user-consent).
+
+## Disclosure is not purchase authority
+
+Permission to present a loyalty tier allows an agent to obtain a member quote. Placing an order and paying require separate permission. With the Agent APIs, this means binding `commerce.checkout` only when the user wants the agent to start purchases.
+
+When the task changes, obtain additional approval. An agent allowed to compare hotel prices should ask again before it books a non-refundable room.
+
+## Mandates
+
+A mandate adds payment rules to the agent's authority. AIR Agent Pay, the payment component of the commerce journey, describes a signed mandate and payment policy that can include:
+
+- **Merchant restrictions:** where the agent may spend.
+- **Transaction caps:** how much it may spend.
+- **Expiry:** when the authority ends.
+
+On Intent Network, which is not live, the buyer's agent is designed to keep the principal's budget private and evaluate offers against it. The principal still approves one specific offer.
+
+<Warning>
+ The Agent APIs do not set spending caps today. A spending limit is effective only if the payment or wallet integration enforces it. Enforce the cap wherever money moves, because a limit in one payment path does not protect another path the agent can reach. See [Spending limits](/agent-builders/spending-limits).
+</Warning>
+
+## Delegation credentials
+
+**Not yet released.** A delegation credential would record a user's authorization for a specific agent and task. The receiving application would check it alongside the user's claims. A grant could cover:
+
+| Part of the grant | Example | Purpose |
+| --- | --- | --- |
+| Granting user | The customer's AIR Account | Who authorizes the agent. |
+| Delegate | The shopping agent | Who receives the authority. |
+| Permitted claims | Membership and loyalty status | What the agent may present. |
+| Receiving application | One merchant | Where the grant applies. |
+| Duration | 24 hours | How long the authority lasts. |
+| Permitted action | Request a member price | What the agent may do. |
+
+These are illustrative terms, not API fields. Expiry would end a grant at a set time, and revocation would withdraw it earlier.
+
+## Match authority to the task
+
+- **One task:** obtain the evidence for a single interaction, and let the authority end with it.
+- **One session:** keep the approved scope across a multi-step shopping or booking flow.
+- **An ongoing relationship:** define renewal, expiry, withdrawal, and approval for repeated actions.
+
+An agent that remembers a conversation or preference has not extended its authority. Scheduled purchases and standing spending mandates are not supported.
+
+For the full integration, see [Delegation and consent](https://docs.air3.com/products/agents/delegation-and-consent) on the AIR docs.
+
+## Next steps
+
+- [Trust model](/concepts/trust-model)
+- [User consent](/agent-builders/user-consent)
+- [Spending limits](/agent-builders/spending-limits)

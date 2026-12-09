@@ -1,0 +1,50 @@
+---
+title: "Payment and agent protocols"
+description: "See how Intent Network relates to agent checkout protocols and MCP, and which layer each one covers."
+keywords: ["AP2", "UCP", "ACP", "MCP", "agent payments", "agent checkout"]
+---
+
+Several open standards define how an agent completes a checkout. They address **how** an agent pays at checkout. They do not address how an agent discovers relevant offers or how each party establishes trust in the other.
+
+Intent Network is designed to provide that discovery and trust layer. It works with these protocols and does not replace them. Payment still runs through the merchant's checkout and licensed payment partners.
+
+## Which layer each protocol covers
+
+| Layer | Question it answers | Protocols and standards | Intent Network's role |
+| --- | --- | --- | --- |
+| Agent tooling | How does an agent reach a service? | MCP | AIR Agent MCP and the Agent APIs are live. |
+| Discovery and trust | Where are the relevant offers, and what can each side verify about the other? | Intent Network: the public board, proofs, and sealed offers | The layer Intent Network is designed to provide (not live) |
+| Checkout | How does an agent complete a checkout? | AP2 (Agent Payments Protocol), UCP (Universal Commerce Protocol), ACP (Agentic Commerce Protocol) | Sealed offers are designed as ready-to-pay checkouts on UCP |
+
+In the diagram, dashed lines represent information flows and solid lines represent payment flows. The buyer's agent exchanges information with AIR and Intent Network. Payment moves through the checkout protocol to the merchant, not through the public board or the AIR Agent APIs. The Intent Network node and the sealed-offer flow are planned and not live.
+
+```mermaid
+flowchart LR
+ A["Buyer's agent"] -.->|MCP, CLI, API| AIR["AIR<br/>Identity and proofs"]
+ A -.->|Signed request| IN["Intent Network<br/>Public board, sealed offers"]
+ IN -.->|Sealed offer as a checkout| CO["Checkout protocols<br/>AP2, UCP, ACP"]
+ CO ==>|Payment| M["Merchant"]
+```
+
+## Agent checkout protocols
+
+AP2, UCP, and ACP standardize how an agent completes a checkout. They are neutral protocols.
+
+- **UCP** is the designed format for sealed offers. Each offer is intended to be a ready-to-pay checkout. See [Sealed offers](/concepts/sealed-offers) and [What is UCP ?](/sellers/what-is-ucp).
+- **AP2** and **ACP** are protocols the network is designed to work with. How a sealed offer maps to each one is not yet specified.
+
+See [Payments overview](/agent-builders/payments/overview).
+
+## MCP
+
+Agents connect to AIR through MCP or the API and request credentials within user-approved permissions. [AIR Agent MCP](/build-with-agents/air-mcp-server) and the Agent APIs are the live routes. Connecting AIR Agent MCP does not mean every AIR capability is available. To help your coding agent build against these docs, see [Work with these docs in your coding agent](/build-with-agents/docs-in-your-coding-agent).
+
+## The boundary with AIR identity
+
+None of these protocols changes what the current Agent APIs do. An AIR agent binding does not grant wallet signing or a spending mandate, and a checkout token identifies the user without authorizing payment. Payment authority comes from the merchant's checkout and the licensed payment partner. See [Keys, scopes and tokens](/architecture/keys-scopes-tokens).
+
+## Next steps
+
+- [Credential standards](/architecture/credential-standards): Review the standards behind AIR credentials and tokens.
+- [Sealed offers](/concepts/sealed-offers): Learn how offers are designed to stay private and ready to pay.
+- [Availability](/overview/availability): Check the status of each capability.

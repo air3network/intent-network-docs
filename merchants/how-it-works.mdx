@@ -1,0 +1,94 @@
+---
+title: "How it works"
+description: "The merchant side of an agent-driven purchase: challenge the buyer's agent, verify the customer proof, return an offer, and verify the checkout token."
+keywords: ["merchant flow", "sequence diagram", "nonce", "SD-JWT presentation", "checkout JWT", "member price"]
+---
+
+A buyer's agent reaches your backend after the customer has connected it to their AIR Account. From that point, your side of the purchase has three stages: verify the customer proof, return an offer, and receive the checkout handoff.
+
+You control each stage. You define the evidence you accept, the eligibility rules and offer terms you apply, and the order and payment flow that completes the purchase.
+
+## The merchant-side flow
+
+```mermaid
+sequenceDiagram
+ autonumber
+ actor U as Customer
+ participant A as Buyer's agent backend
+ participant AIR as AIR API
+ participant CR as Credential API
+ participant M as Your merchant backend
+
+ Note over A,M: Verify the customer proof
+ A->>M: Request a quote
+ M-->>A: Accepted programId + single-use nonce
+ A->>CR: POST /v2/credentials/verify-by-agent {programId, fieldsToDisclose, nonce}
+ CR-->>A: Status + SD-JWT presentation (with KB-JWT)
+ A->>M: Presentation
+ M->>M: Consume nonce, check issuer signature, disclosures, KB-JWT, revocation
+
+ Note over A,M: Return an offer
+ M-->>A: Member price and terms
+
+ Note over A,M: Receive the checkout handoff
+ A->>AIR: POST /v2/auth/agent/checkout-session
+ AIR-->>A: Checkout JWT (aud = your merchant)
+ A->>M: Checkout JWT
+ M->>M: Verify signature, aud, and expiry
+ M->>U: Your own order and payment approval
+```
+
+The agent's own setup takes place before step 1. The customer approves the agent, the agent's key is bound with scopes, and the agent opens a 15-minute session for each operation. These steps are not visible to your backend. See [How it works for agent builders](/agent-builders/how-it-works).
+
+## 1. Verify the customer proof
+
+You decide which evidence you accept and configure it in a verification program. When an agent requests a quote, you return the `programId` and a fresh nonce. The agent runs your program through the Credential API and sends you the result.
+
+A `Compliant` result carries an SD-JWT presentation. It contains the issuer-signed credential, the claims your program requested, and a key-binding JWT signed by the customer's key over your nonce. Verify the presentation on your own backend before you rely on it. The `status` field the agent reports is not signed.
+
+See [Verifying buyer agents](/merchants/verifying-buyer-agents) and [Checking proofs](/merchants/checking-proofs).
+
+## 2. Return an offer
+
+Once you have verified the proof, apply your own eligibility rules and return the price or benefit the customer qualifies for, together with its terms. If the customer does not qualify, return your standard offer. The buyer's agent evaluates your offer against the customer's requirements.
+
+See [Making offers](/merchants/making-offers).
+
+## 3. Receive the checkout handoff
+
+If the customer granted the agent the `commerce.checkout` scope, the agent mints a checkout token for your merchant and presents it to you. The token identifies the customer by their AIR Account address. Its `aud` is your merchant, so AIR and the Credential API reject it.
+
+The token does not authorize payment. Ordering and payment follow your own approval and payment flow with the customer.
+
+See [Checkout and settlement](/merchants/checkout-and-settlement).
+
+## What each check establishes
+
+Every agent request raises four separate questions. AIR mechanisms address the first three, although you do not verify each of them directly. The fourth remains with your payment flow.
+
+| Question | Answered by | What you check |
+| --- | --- | --- |
+| Which agent is calling? | Agent authentication to AIR | A handoff authentication mechanism you agree on with the agent builder. You do not receive the agent's key. |
+| Whom does it represent, and what can it request? | The customer's agent binding and its scopes | Not directly. An agent needs `credentials.verify` to run your program and `commerce.checkout` to mint your checkout token. |
+| Does the customer qualify? | Credential verification | The SD-JWT presentation, bound to your nonce |
+| Is the payment authorized? | Your checkout and payment flow | Outside AIR. The checkout token identifies the customer only. |
+
+An answer to one question does not imply an answer to another. A verified claim, such as a Gold tier, does not authorize a purchase, and a checkout token is not a payment.
+
+## The planned Intent Network flow
+
+<Info>
+ The network flow is not live. See [Availability](/overview/availability).
+</Info>
+
+On Intent Network, the flow is designed to begin with the buyer's demand. An agent does not ask you for a quote. The customer's agent publishes an approved request to the public [board](/concepts/requests-and-boards) instead.
+
+Your agent discovers open requests, passes over those you cannot fulfill, and responds with a [sealed offer](/concepts/sealed-offers) built from your checkout. After accepting your offer, the customer pays through your checkout.
+
+See [Answering intents](/merchants/answering-intents) and the [sell flow](/architecture/sell-flow).
+
+## Next steps
+
+- [Merchant quickstart](/quickstarts/merchant)
+- [Trust model](/concepts/trust-model)
+- [Threat model](/architecture/threat-model)

@@ -1,0 +1,129 @@
+---
+title: "Keys, scopes and tokens"
+description: "Understand the identity primitives an agent uses today: the bound agent key, its fixed scopes, the short-lived tokens minted from it, and the authority each one does and does not carry."
+keywords: ["agent key", "agentApiKey", "scopes", "agent JWT", "checkout JWT", "P-256", "key rotation", "revocation"]
+---
+
+Before a merchant acts on an agent's request, three questions need an answer: which agent is calling, whom it represents, and whether that user qualifies. AIR answers each one with a separate artifact. A fourth question, whether a payment is authorized, is answered outside AIR.
+
+This page describes those artifacts as they exist in the current Agent APIs.
+
+<Note>
+ These primitives delegate **identity** only. An agent binding does not grant wallet signing (`wallet.sign`), a spending mandate, or access to the user's assets.
+</Note>
+
+## Four separate authorities
+
+| Question | Answered by | Artifact |
+| --- | --- | --- |
+| Which agent is calling? | Agent authentication | Agent API key, or a P-256 signature from the agent's own key |
+| Whom does it represent, and which AIR operations can it request? | The user's agent binding and its scopes | Agent key record, and the `scope` in the agent JWT |
+| Does the user qualify? | Credential verification | SD-JWT presentation from a verification program |
+| Is the payment authorized? | The merchant's checkout and payment flow | Outside AIR. The checkout token identifies the user. It does not authorize payment. |
+
+These artifacts are not interchangeable. A valid agent key does not establish eligibility. A verified Gold tier does not authorize a purchase. A scope restricts which AIR operations the agent can request. It is not a spending mandate that a merchant can verify.
+
+## The agent key
+
+A user binds an agent once. The binding is an **agent key** record on the user's AIR Account:
+
+```json
+{
+ "id": "3f1a9c8e-2b7d-4f60-a1c5-e9b8d7f6a4c2",
+ "publicKey": null,
+ "createdAt": "2026-08-19T12:00:00.000Z",
+ "scope": "openid credentials.read credentials.verify",
+ "nickname": "Shopping agent",
+ "partnerId": "11111111-2222-4333-8444-555555555555",
+ "agentApiKey": "air_ag_<secret>"
+}
+```
+
+`agentApiKey` appears only in the bind and rotate responses. Store it encrypted on your backend, together with the key `id`.
+
+### Two ways to authenticate
+
+An agent authenticates to AIR either with the API key that AIR issues or with a key pair the agent holds itself.
+
+| Model | At bind | At session creation | Suited to |
+| --- | --- | --- | --- |
+| **API key** | AIR returns `agentApiKey` once | `x-agent-api-key` header | Partner-operated agent backends |
+| **Agent-held P-256 key** | Send `publicKey` (PEM or base64 DER) | `signedMessage` in the body | Agents that manage their own keys, such as self-hosted runtimes |
+
+With an agent-held key, the agent signs the message `agent_pubkey:userId:unixEpochTime` (time in seconds) with ECDSA P-256. `userId` is the user's AIR user ID.
+
+```ts
+import { createSign } from "node:crypto";
+
+// agentPubKey: the public key registered at bind, in the same encoding
+const message = `${agentPubKey}:${userId}:${Math.floor(Date.now() / 1000)}`;
+const signature = createSign("SHA256").update(message).sign(agentPrivateKeyPem).toString("base64"); // DER
+
+const body = {
+ scope: "openid credentials.read credentials.verify",
+ signedMessage: { message, signature, publicKey: agentPubKey },
+};
+```
+
+The signature can be DER or IEEE P1363 (ES256), encoded in standard base64 or base64url. Send exactly one identity per request: either the header or `signedMessage`. The timestamp in the message limits how long a captured signature remains useful. Checkout sessions accept the same `signedMessage`.
+
+## Scopes
+
+Scopes are fixed when the key is bound. AIR always adds `openid`.
+
+| Scope | Grants | Enforced by |
+| --- | --- | --- |
+| `credentials.read` | `GET /v2/credentials`: list credential metadata (`storagePath`, `schemaId`, `issuerDid`, `vct`) | Credential API |
+| `credentials.verify` | `POST /v2/credentials/verify-by-agent`: run a verification program | Credential API |
+| `commerce.checkout` | `POST /v2/auth/agent/checkout-session`: mint a merchant checkout token | AIR API |
+| `wallet.sign` | Not available on partner binding. Requesting it returns `403`. | AIR API |
+
+Two rules apply:
+
+- **Subset rule.** Each session can request a subset of the bound scopes, or omit `scope` to receive all of them. A request for a scope outside the bound set fails with `403 AGENT_SCOPE_DENIED`.
+- **No widening.** A bound key's scopes cannot be extended. To add a scope, obtain the user's approval, bind a new key, and revoke the old one.
+
+Bind `commerce.checkout` only when the user wants the agent to initiate purchases. For the full list, see [Scopes](/reference/scopes).
+
+## Tokens
+
+| Token | Lifetime | Audience | Scope | Accepted by |
+| --- | --- | --- | --- | --- |
+| `agentApiKey` (`air_ag_…`) | Until rotated or revoked | — | — | AIR API: session and checkout creation |
+| Agent JWT | 15 minutes, no refresh | — | Subset of the bound scopes | Credential API: list, verify |
+| Checkout JWT | Short-lived, no refresh | The merchant | The merchant checkout target | **Only** the merchant. AIR and the Credential API reject it. |
+
+The long-lived secret, the API key, stays on the agent backend. The credential that travels between services is a 15-minute token that cannot be refreshed and can be scoped to a single operation. A `verify` call does not need a token that can also initiate a checkout.
+
+The checkout JWT's `aud` is the merchant mapped to the requested checkout target, and the token carries the user's AIR Account (abstract account) address. It is an identity token, not a payment authorization. Because AIR services reject it, a leaked checkout token cannot be used to read or verify credentials.
+
+## Key lifecycle
+
+| Operation | Endpoint | Effect on existing agent JWTs | Effect on new sessions |
+| --- | --- | --- | --- |
+| Bind | `POST /v2/auth/agent/keys/partner` | — | Allowed, within the bound scopes |
+| List | `GET /v2/auth/agent/keys/partner` | — | — (never returns `agentApiKey`) |
+| Rename | `PATCH /v2/auth/agent/keys/partner/{id}` | None | None |
+| Rotate | `POST /v2/auth/agent/keys/partner/{id}/rotate` | **Invalidated** | Require the new `agentApiKey` |
+| Revoke | `DELETE /v2/auth/agent/keys/partner/{id}` | Not documented as invalidated. Rotate first to end them. | Fail (`401`) |
+
+To disconnect an agent immediately, **rotate, then revoke**. Rotation invalidates outstanding agent JWTs, and revocation prevents new sessions.
+
+Each user can hold a limited number of agent keys. Binding beyond the limit returns `409 CONFLICT_REQUEST`.
+
+## What these primitives don't cover
+
+The current Agent APIs do not provide:
+
+- Per-merchant, per-claim, or per-action grants. Scopes are coarse.
+- Spending limits or payment authority.
+- A signed verification result for third parties, other than the SD-JWT itself.
+
+**Delegation credentials** (not yet released) are intended to record a per-task grant: the granting user, the delegate agent, the permitted claims, the receiving application, the duration, and the permitted action. They do not exist in the current Agent APIs. See [Delegation and mandates](/concepts/delegation-and-mandates).
+
+## Next steps
+
+- [Buy flow](/architecture/buy-flow): See these primitives in a purchase journey.
+- [Threat model](/architecture/threat-model): Review what each primitive protects against.
+- [Agent APIs reference](https://docs.air3.com/api-reference/agents/introduction) on the AIR docs.
+- [Delegation and consent](https://docs.air3.com/products/agents/delegation-and-consent) on the AIR docs.

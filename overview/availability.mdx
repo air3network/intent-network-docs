@@ -1,0 +1,40 @@
+---
+title: "Availability"
+description: "Review the current status of each capability across AIR Identity, AIR Agent, payments, and Intent Network."
+keywords: ["availability", "status", "roadmap", "Agent Buy", "Visa Intelligent Commerce", "Mastercard Agent Pay"]
+---
+
+Intent Network builds on AIR products that are at different stages of availability. This page lists the current status of each component.
+
+Use this page as the reference for what is live, what is in progress, and what is planned. Other pages in this documentation defer to it for release status.
+
+## Status by component
+
+| Component | Status | Notes |
+| --- | --- | --- |
+| **AIR Identity** | Live | Adopted by enterprises for KYC, loyalty, and event check-in. See [AIR Identity](https://docs.air3.com/products/identity/what-is-air-identity). |
+| **Agent Verify** (AIR Agent identity) | Live | Bind an agent to a user, create scoped sessions, verify credentials, and mint merchant checkout tokens through the [Agent APIs](https://docs.air3.com/api-reference/agents/introduction). Agent keys must be enabled for your partner account. |
+| **AIR Agent MCP** | Live | The MCP connection that exposes supported AIR tools to agents. Connecting it does not mean every AIR capability is available. See [AIR Agent MCP](/build-with-agents/air-mcp-server). |
+| **Agent Buy** | Live | Intent Network does not depend on Agent Buy. |
+| **Delegation credentials** | Not yet released | Fine-grained, per-task grants. Today, an agent's authority is the set of scopes on its key. See [Delegation and mandates](/concepts/delegation-and-mandates). |
+| **Wallet delegation** | Not live | Identity access does not grant wallet signing or spending authority. |
+| **Scheduled purchases and standing spending mandates** | Not supported | |
+| **Intent Network**: the public board and sealed offers | Not live | Public-board discovery and sealed offers are planned capabilities. |
+| **Buyer and merchant agent skills** | Not live | |
+
+## Payments
+
+AIR Agent Pay is the payment component of the commerce journey. Licensed payment partners authorize and settle transactions through existing payment networks.
+
+| Capability | Status |
+| --- | --- |
+| Signed mandate and payment policy (merchant restrictions, transaction caps, expiry) | Described as a capability. Enforcement details are not yet documented. |
+| Tokenized card payments with existing cards, through supported payment partners | Described as a capability. |
+
+Availability, markets, and terms are confirmed during scoping. [Talk to the AIR team](https://air3.com/partner-with-us) about a specific integration.
+
+## Next steps
+
+- [Payments overview](/agent-builders/payments/overview)
+- [Architecture overview](/architecture/overview)
+- [Changelog](/reference/changelog)

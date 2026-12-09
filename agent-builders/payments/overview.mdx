@@ -1,0 +1,44 @@
+---
+title: "Payments overview"
+description: "Understand how payment fits into the Agent Buy purchase journey and how AIR Agent Pay is designed to carry user-approved limits."
+keywords: ["payments", "Agent Pay", "card payments", "settlement"]
+---
+
+Pay is the fourth stage of the Agent Buy purchase journey. By the time a payment takes place, your agent has presented the user's proof and received the merchant's offer.
+
+Payment is a separate step with its own approval. It runs through the merchant's checkout and a licensed payment partner, not through the Agent APIs.
+
+## Identity and payment remain separate
+
+The Agent APIs delegate identity access only. An agent binding does not grant wallet signing, a spending mandate, or access to the user's assets. A checkout token identifies the user to the merchant. It does not authorize an order or payment.
+
+This separation is deliberate. Because the binding holds no payment authority, a compromised identity binding cannot authorize a payment on its own.
+
+## AIR Agent Pay
+
+AIR Agent Pay is the payment component of the commerce journey. It is designed around three parts:
+
+| Part | Role |
+| --- | --- |
+| **Signed mandate and payment policy** | Records what the user allows: merchant restrictions, transaction caps, and expiry. See [Spending limits](/agent-builders/spending-limits). |
+| **Tokenized card payments** | Allow the agent to pay with the user's existing cards through supported payment partners. |
+| **Licensed payment partners** | Provide authorization and settlement through existing payment rails. AIR does not hold the funds or settle the payment. |
+
+The signed mandate and tokenized card payments are described capabilities. Their enforcement details are not yet documented, and they are separate from the current Agent APIs.
+
+Availability, markets, and terms are confirmed at scoping. Contact the AIR team through [air3.com/partner-with-us](https://air3.com/partner-with-us).
+
+## How payment follows checkout
+
+1. Your agent presents the user's proof, the merchant verifies it, and the merchant returns its offer.
+2. If the user approved `commerce.checkout`, your agent delivers a checkout token to the merchant. See [How it works](/agent-builders/how-it-works#5-hand-off-to-checkout).
+3. The merchant runs its own order and payment approval with the user.
+4. A licensed payment partner authorizes and settles the payment.
+
+The Intent Network flow is planned and not live. In that flow, the buyer's budget stays private with the buyer's agent, which evaluates offers against it. Accepting an offer closes the request and does not initiate a payment: the buyer pays through the selected merchant's checkout. See [How it works](/overview/how-it-works).
+
+## Next steps
+
+- [Payment and agent protocols](/architecture/payment-and-agent-protocols)
+- [Checkout and settlement](/merchants/checkout-and-settlement)
+- [Availability](/overview/availability)

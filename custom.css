@@ -1,0 +1,1628 @@
+/* Intent Network docs chrome. Colour and type follow the Intent Network landing pages.
+   Every colour below comes from the theme tokens, so dark and light share one set of rules. */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap");
+
+/* ── Tokens ──────────────────────────────────────────────────────────── */
+
+:root {
+  /* layout */
+  --docs-sidebar-width: 280px;
+  --docs-article-width: 45rem;
+  --docs-toc-width: 220px;
+  --docs-chrome-height: 116px;
+  --mintlify-slot-header-height: 116px;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-pill: 1000px;
+  --font: "DM Sans", system-ui, sans-serif;
+  --mono: "SF Mono", "Fira Code", ui-monospace, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+
+  /* light theme */
+  color-scheme: light;
+  --space: #faf8f3;
+  --panel: #ffffff;
+  --panel-2: #f2eee5;
+  --ivory: #14131a;
+  --soft: #3d3a48;
+  --muted: #5f5b6e;
+  --dim: #8a8698;
+  --gold: #8a5a12;
+  --violet: #6a4fc4;
+  --ice: #2a6fa8;
+  --line: #e4dfd3;
+  --line-strong: #cfc9bb;
+  --gold-soft: #f6ecd6;
+  --violet-soft: #ece6fb;
+  --ice-soft: #e2eef9;
+  --danger: #b3382c;
+  --danger-soft: #fbe7e3;
+  --cta-hover: #2e2c38;
+}
+
+html.dark {
+  color-scheme: dark;
+  --space: #050609;
+  --panel: #101019;
+  --panel-2: #191824;
+  --ivory: #f2eee5;
+  --soft: #c0beca;
+  --muted: #adaab9;
+  --dim: #7d798c;
+  --gold: #e8be78;
+  --violet: #ae95ef;
+  --ice: #98c8f2;
+  --line: #26232f;
+  --line-strong: #35313e;
+  --gold-soft: #292216;
+  --violet-soft: #1f1a30;
+  --ice-soft: #14212d;
+  --danger: #f09a8e;
+  --danger-soft: #2d1614;
+  --cta-hover: #ffffff;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--space) !important;
+  color: var(--soft);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A faint sky behind the dark theme, echoing the landing pages. */
+/* Mintlify sets the page background with !important, so this has to outrank it. */
+html.dark:root {
+  background-image:
+    radial-gradient(1px 1px at 48px 76px, rgba(242, 238, 229, .42) 50%, transparent 51%),
+    radial-gradient(1px 1px at 236px 172px, rgba(242, 238, 229, .28) 50%, transparent 51%),
+    radial-gradient(1px 1px at 338px 40px, rgba(152, 200, 242, .34) 50%, transparent 51%),
+    radial-gradient(1px 1px at 120px 310px, rgba(242, 238, 229, .3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 410px 250px, rgba(242, 238, 229, .22) 50%, transparent 51%),
+    radial-gradient(1px 1px at 190px 470px, rgba(232, 190, 120, .3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 520px 120px, rgba(242, 238, 229, .26) 50%, transparent 51%) !important;
+  background-size: 384px 384px, 384px 384px, 480px 480px, 480px 480px, 620px 620px, 620px 620px, 620px 620px !important;
+  background-attachment: fixed !important;
+}
+
+html.dark body {
+  background: transparent !important;
+}
+
+::marker {
+  color: var(--dim) !important;
+}
+
+::selection {
+  background: var(--gold-soft);
+  color: var(--ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+/* ── Wordmark: Intent Network · powered by [AIR] ─────────────────────── */
+
+#navbar a:has(.nav-logo),
+#sidebar a:has(.nav-logo) {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 9px;
+  color: var(--ivory) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+#navbar a:has(.nav-logo)::before,
+#sidebar a:has(.nav-logo)::before {
+  content: "Intent Network";
+  order: 1;
+  color: var(--ivory);
+  font: 500 19px/1 var(--font);
+  letter-spacing: -0.03em;
+}
+
+#navbar a:has(.nav-logo)::after,
+#sidebar a:has(.nav-logo)::after {
+  content: "powered by";
+  order: 2;
+  margin-left: 3px;
+  color: var(--muted);
+  font: 400 13px/1 var(--font);
+}
+
+a[data-slot="context-menu-trigger"] img,
+img.nav-logo,
+.nav-logo {
+  order: 3;
+  width: auto !important;
+  height: 15px !important;
+  max-height: 15px !important;
+  margin-left: -3px;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+}
+
+/* ── Header: 72px utility row + 44px tabs row ───────────────────────── */
+
+#navbar {
+  z-index: 40;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 116px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--space) 88%, transparent) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#navbar-transition {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+#navbar [class~="h-16"] {
+  box-sizing: border-box;
+  height: 72px !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 12px 32px !important;
+  border: 0 !important;
+}
+
+#navbar [class~="h-16"] > [class~="border-b"] {
+  border: 0 !important;
+}
+
+#navbar [class~="h-12"] {
+  box-sizing: border-box;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 32px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+/* ── Search ──────────────────────────────────────────────────────────── */
+
+#search-bar-entry,
+#search-bar-entry-mobile {
+  max-width: 560px;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--panel) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+  font: 400 14px/1.35 var(--font) !important;
+  transition: border-color .15s;
+}
+
+#search-bar-entry:hover,
+#search-bar-entry-mobile:hover {
+  border-color: var(--dim) !important;
+}
+
+#search-bar-entry:focus-visible,
+#search-bar-entry-mobile:focus-visible {
+  outline: none;
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 1px var(--gold) !important;
+}
+
+#search-bar-entry kbd,
+#search-bar-entry [class*="kbd"] {
+  color: var(--dim) !important;
+}
+
+/* ── Utility links and theme toggle ──────────────────────────────────── */
+
+.navbar-link,
+navbar-link,
+.nav-anchor,
+nav-anchor,
+.topbar-right-container > a:not(#topbar-cta-button):not(:has(#topbar-cta-button)) {
+  color: var(--muted) !important;
+  font: 400 14px/1.35 var(--font) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  transition: color .15s;
+}
+
+.navbar-link:hover,
+navbar-link:hover,
+.nav-anchor:hover,
+nav-anchor:hover,
+.topbar-right-container > a:not(#topbar-cta-button):not(:has(#topbar-cta-button)):hover {
+  color: var(--ivory) !important;
+}
+
+/* ── Dashboard CTA: the landing's ivory pill ─────────────────────────── */
+
+#topbar-cta-button {
+  width: auto !important;
+  max-width: none !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#topbar-cta-button > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--ivory) !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--ivory) !important;
+  color: var(--space) !important;
+  font: 500 14px/1.4 var(--font) !important;
+  text-decoration: none !important;
+  box-shadow: none;
+  transition: background-color .15s, border-color .15s, transform .15s var(--ease);
+}
+
+#topbar-cta-button > a > span.absolute {
+  display: none !important;
+}
+
+#topbar-cta-button > a * {
+  color: var(--space) !important;
+}
+
+#topbar-cta-button > a:hover {
+  background: var(--cta-hover) !important;
+  border-color: var(--cta-hover) !important;
+}
+
+#topbar-cta-button > a:active {
+  transform: translateY(1px);
+}
+
+/* ── Top tabs: muted → ivory on hover, gold when current ─────────────── */
+
+.nav-tabs,
+nav-tabs {
+  height: 100% !important;
+  min-height: 0 !important;
+  align-items: flex-end !important;
+  gap: 24px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.nav-tabs-item,
+nav-tabs-item,
+.mobile-nav-tabs-item,
+mobile-nav-tabs-item {
+  color: var(--muted) !important;
+  font: 400 14px/1.35 var(--font) !important;
+  white-space: nowrap;
+  transition: color .15s;
+}
+
+.nav-tabs-item:hover,
+nav-tabs-item:hover,
+.mobile-nav-tabs-item:hover,
+mobile-nav-tabs-item:hover {
+  color: var(--ivory) !important;
+  background: transparent !important;
+}
+
+.nav-tabs-item[data-active],
+nav-tabs-item[data-active],
+.nav-tabs-item[aria-current="page"],
+.mobile-nav-tabs-item[data-active],
+mobile-nav-tabs-item[data-active] {
+  color: var(--gold) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.nav-tabs-item[data-active] > div.absolute,
+.nav-tabs-item[aria-current="page"] > div.absolute {
+  height: 2px !important;
+  background: var(--gold) !important;
+}
+
+/* AIR docs link: compact trailing external-link icon. */
+header a[href="https://docs.air3.com"] > :is(svg, img) {
+  order: 1;
+  width: 12px !important;
+  height: 12px !important;
+  flex-shrink: 0;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+
+#sidebar {
+  background: transparent;
+  border-right: 1px solid var(--line);
+}
+
+@media (min-width: 1024px) {
+  #sidebar {
+    width: var(--docs-sidebar-width);
+    min-width: var(--docs-sidebar-width);
+    max-width: var(--docs-sidebar-width);
+    padding: 32px 16px;
+    top: var(--docs-chrome-height);
+    height: calc(100vh - var(--docs-chrome-height));
+  }
+  .nav-tabs {
+    width: 100%;
+  }
+
+}
+
+@media (min-width: 1080px) {
+  .peer-\[\.is-not-custom\]\:peer-\[\.is-not-center\]\:max-w-8xl:is(:where(.peer).is-not-custom~*):is(:where(.peer).is-not-center~*),
+  .max-w-8xl {
+    max-width: 100vw !important;
+  }
+}
+
+/* Group titles read like the landing's small gold section labels. */
+#sidebar .sidebar-group-header,
+#sidebar sidebar-group-header,
+#sidebar .sidebar-title,
+#sidebar sidebar-title,
+#sidebar-content .sidebar-group-header,
+#sidebar-content sidebar-group-header,
+#sidebar .sidebar-group-header h5 {
+  color: var(--gold) !important;
+  font: 500 12px/1.3 var(--font) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: transparent !important;
+  padding-left: 0;
+}
+
+#sidebar .sidebar-group-header svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--gold) !important;
+}
+
+#sidebar .sidebar-group-header svg[style*="mask-image"] {
+  background-color: var(--gold) !important;
+}
+
+#navigation-items > div:first-child:has(> ul > li > :is(a[href^="/agent-builders/"], a[href^="/merchants/"])) {
+  margin-top: 0;
+}
+
+#sidebar-content a,
+#sidebar a:not(:has(img)):not(:has(.nav-logo)),
+#sidebar-content button[aria-expanded],
+#sidebar-content li > button:has(+ ul) {
+  padding-block: 7px !important;
+  padding-inline-end: 8px !important;
+  border-radius: var(--radius-s) !important;
+  color: var(--muted) !important;
+  font: 400 14px/1.35 var(--font) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  transition: color .15s, background-color .15s;
+}
+
+#sidebar-content li > button[aria-expanded] {
+  align-items: center !important;
+  justify-content: space-between;
+}
+
+#sidebar-content a:hover,
+#sidebar a:not(:has(img)):not(:has(.nav-logo)):hover,
+#sidebar-content li > button[aria-expanded]:hover {
+  color: var(--ivory) !important;
+  background: color-mix(in srgb, var(--ivory) 6%, transparent) !important;
+}
+
+#sidebar-content li[data-active] > a,
+#sidebar-content li[data-active="true"] > a,
+#sidebar-content a[data-active],
+#sidebar-content a[aria-current="page"] {
+  color: var(--ivory) !important;
+  font-weight: 500 !important;
+  background: var(--panel-2) !important;
+}
+
+#sidebar-content a svg,
+#sidebar-content button svg {
+  color: currentColor !important;
+}
+
+#sidebar-content li > button[aria-expanded] + ul {
+  position: relative;
+  margin-block: 1px 4px;
+}
+
+/* Guide lines sit inside the list without adding a second layer of indentation. */
+#sidebar-content li > button[aria-expanded] + ul::before {
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 16px;
+  width: 1px;
+  background-color: var(--line);
+  pointer-events: none;
+}
+
+#sidebar-content ul ul li > button[aria-expanded] + ul::before {
+  inset-inline-start: 28px;
+}
+
+#sidebar-content ul ul ul li > button[aria-expanded] + ul::before {
+  inset-inline-start: 40px;
+}
+
+#sidebar-content .nav-tag-pill,
+#sidebar-content [class*="nav-tag"] {
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important;
+  border-radius: var(--radius-pill) !important;
+  background: transparent !important;
+}
+
+#sidebar-content .nav-tag-pill *,
+#sidebar-content [class*="nav-tag"] * {
+  color: var(--gold) !important;
+  font: 500 10px/1.4 var(--font) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Article page grid ───────────────────────────────────────────────── */
+/* 280 nav | leftover 720 article leftover | 64 gap | 220 TOC           */
+
+#content-container > div:has(> #content-area) {
+  gap: 64px;
+  padding: 48px 32px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+@media (min-width: 1080px) {
+  #table-of-contents-layout {
+    display: flex !important;
+    width: var(--docs-toc-width) !important;
+    max-width: var(--docs-toc-width) !important;
+    padding-left: 0 !important;
+  }
+}
+
+body #content-area {
+  flex: 1 1 auto;
+  width: auto !important;
+  max-width: var(--docs-article-width);
+  min-width: 0;
+  margin-inline: auto;
+  margin-left: auto !important;
+  padding-inline: 0 !important;
+  padding-left: 0 !important;
+}
+
+body #content-area [class*="--page-padding"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+body #content-area pre,
+body #content-area .code-block,
+body #content-area table {
+  max-width: 100%;
+}
+
+/* ── Article type ────────────────────────────────────────────────────── */
+
+body #content-area,
+body #content {
+  color: var(--soft);
+  font: 400 16px/1.6 var(--font);
+}
+
+/* Eyebrow above the title (the group name). */
+body #content-area #header .eyebrow,
+body #content-area #header > div:first-child:not(:has(h1)) {
+  color: var(--gold) !important;
+  font: 500 12px/1.3 var(--font) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body #page-title,
+body #content-area h1,
+body #content h1 {
+  max-width: none;
+  margin-bottom: 16px;
+  color: var(--ivory);
+  font: 400 40px/1.08 var(--font);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+body #content-area h2:not([data-component-part="card-title"]),
+body #content h2:not([data-component-part="card-title"]) {
+  margin-top: 56px;
+  margin-bottom: 12px;
+  padding-top: 0;
+  color: var(--ivory);
+  font: 400 26px/1.2 var(--font);
+  letter-spacing: -0.03em;
+}
+
+body #content-area h3:not([data-component-part="card-title"]),
+body #content h3:not([data-component-part="card-title"]) {
+  margin-top: 32px;
+  margin-bottom: 8px;
+  color: var(--ivory);
+  font: 500 18px/1.3 var(--font);
+  letter-spacing: -0.02em;
+}
+
+body #content-area h4,
+body #content-area h5 {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+body #content-area p,
+body #content-area li,
+body #content p,
+body #content li {
+  color: var(--soft);
+  font: 400 16px/1.6 var(--font);
+}
+
+#content-area div.mdx-content.prose > span[data-as="p"],
+#content-area div.mdx-content .prose > span[data-as="p"] {
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+body #content-area #header p,
+body #content-area #header .prose {
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+body #content-area strong,
+body #content-area b {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+body #content-area p + p,
+body #content-area ul,
+body #content-area ol {
+  margin-top: 16px;
+}
+
+body #content-area ul,
+body #content-area ol {
+  padding-left: 12px;
+}
+
+body #content-area hr {
+  border-color: var(--line);
+}
+
+body #content-area .mdx-content a:not(.card):not([data-component-part]),
+body #content .mdx-content a:not(.card):not([data-component-part]) {
+  color: var(--ivory);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-bottom: 0 !important;
+  transition: color .15s;
+}
+
+body #content-area .mdx-content a:not(.card):not([data-component-part]):hover,
+body #content .mdx-content a:not(.card):not([data-component-part]):hover {
+  color: var(--gold);
+}
+
+/* Heading anchor links keep the heading's look. */
+body #content-area :is(h1, h2, h3, h4) a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+/* ── Code ────────────────────────────────────────────────────────────── */
+
+body #content-area :not(pre) > code,
+body #content :not(pre) > code {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2) !important;
+  color: var(--ivory) !important;
+  font-family: var(--mono);
+  font-size: 0.86em;
+  font-weight: 400;
+}
+
+body #content-area .code-block,
+body #content-area .code-group {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-m) !important;
+  background: var(--panel) !important;
+  box-shadow: none !important;
+}
+
+body #content-area .code-block pre,
+body #content-area .code-block [data-component-part="code-block-root"],
+body #content-area .code-group [data-component-part="code-block-root"] {
+  background: var(--panel) !important;
+}
+
+body #content-area .code-block [data-component-part="code-block-header"],
+body #content-area .code-group [data-component-part="code-group-tab-bar"] {
+  color: var(--muted) !important;
+}
+
+/* ── Callouts ────────────────────────────────────────────────────────── */
+
+body #content-area .callout,
+body #content-area [data-callout-type] {
+  --c: var(--ice);
+  --c-soft: var(--ice-soft);
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent) !important;
+  border-radius: var(--radius-m);
+  background: var(--c-soft) !important;
+  color: var(--soft);
+  font: 400 14px/1.55 var(--font);
+  box-shadow: none;
+}
+
+body #content-area [data-callout-type="info"] { --c: var(--violet); --c-soft: var(--violet-soft); }
+body #content-area [data-callout-type="tip"],
+body #content-area [data-callout-type="check"],
+body #content-area [data-callout-type="warning"] { --c: var(--gold); --c-soft: var(--gold-soft); }
+body #content-area [data-callout-type="danger"] { --c: var(--danger); --c-soft: var(--danger-soft); }
+
+body #content-area [data-callout-type="warning"] {
+  margin-bottom: 32px;
+  border-color: color-mix(in srgb, var(--c) 60%, transparent) !important;
+}
+
+body #content-area [data-callout-type] [data-component-part="callout-icon"] svg,
+body #content-area [data-callout-type] > div:first-child svg {
+  color: var(--c) !important;
+  fill: currentColor;
+}
+
+body #content-area [data-callout-type] svg[style*="mask-image"] {
+  background-color: var(--c) !important;
+}
+
+body #content-area [data-component-part="callout-content"],
+body #content-area [data-component-part="callout-content"] :is(p, li, span) {
+  color: var(--soft) !important;
+  font: 400 14px/1.55 var(--font);
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+
+body #content-area table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 14px/1.5 var(--font);
+}
+
+body #content-area table,
+body #content-area .table-wrap {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
+
+body #content-area th,
+body #content-area td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-color: var(--line) !important;
+}
+
+body #content-area th {
+  color: var(--muted);
+  background: transparent;
+  border-bottom: 1px solid var(--line-strong) !important;
+  font: 500 12px/1.3 var(--font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body #content-area td {
+  color: var(--soft);
+  border-top: 1px solid var(--line);
+}
+
+body #content-area td:first-child {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────────── */
+
+body card,
+body #content-area .card,
+body #content .card {
+  min-width: 0;
+  background: var(--panel) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-m) !important;
+  box-shadow: none !important;
+  transition: border-color .2s, transform .3s var(--ease);
+}
+
+@media (hover: hover) {
+  body #content-area a.card:hover,
+  body #content a.card:hover {
+    border-color: var(--gold) !important;
+  }
+}
+
+@layer utilities {
+  @media (hover: hover) {
+    body .hover\:border-primary\!:hover {
+      border-color: var(--gold) !important;
+    }
+  }
+}
+
+body card :is(h1, h2, h3, h4, h5, h6, [data-component-part="card-title"]),
+body #content-area .card :is(h1, h2, h3, h4, h5, h6, [data-component-part="card-title"]),
+body #content .card :is(h1, h2, h3, h4, h5, h6, [data-component-part="card-title"]),
+body [data-component-part="card-title"] {
+  color: var(--ivory) !important;
+  font: 500 17px/1.3 var(--font) !important;
+  letter-spacing: -0.02em;
+}
+
+#content-area .card [data-component-part="card-content"],
+#content-area .card [data-component-part="card-content"] :is(p, span),
+#content-area .card span[data-as="p"]:last-child {
+  color: var(--muted) !important;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#content-area .card [data-component-part="card-icon"] svg {
+  color: var(--gold) !important;
+}
+
+#content-area .card [data-component-part="card-icon"] svg[style*="mask-image"] {
+  background-color: var(--gold) !important;
+}
+
+/* ── Steps: the landing's numbered gold rings ────────────────────────── */
+
+div[data-component-part="step-indicator"] {
+  border: 1px solid var(--gold) !important;
+  background: var(--space) !important;
+  color: var(--gold) !important;
+}
+
+div[data-component-part="step-indicator"] > div {
+  color: var(--gold) !important;
+  font-weight: 500 !important;
+}
+
+div[data-component-part="step-line"] {
+  background: var(--line-strong) !important;
+}
+
+#content-area [data-component-part="step-title"] {
+  color: var(--ivory) !important;
+  font: 500 17px/1.4 var(--font) !important;
+  letter-spacing: -0.01em;
+}
+
+/* ── Tabs, accordions, badges ────────────────────────────────────────── */
+
+#content-area [data-component-part="tab-button"] {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#content-area [data-component-part="tab-button"][data-active="true"],
+#content-area [data-component-part="tab-button"][aria-selected="true"] {
+  color: var(--gold) !important;
+  border-color: var(--gold) !important;
+}
+
+#content-area :is(.accordion, .accordion-group, details) {
+  border-color: var(--line-strong) !important;
+  border-radius: var(--radius-m) !important;
+  background: var(--panel) !important;
+}
+
+#content-area [data-component-part="accordion-button"] {
+  color: var(--ivory) !important;
+  background: transparent !important;
+}
+
+#content-area [data-component-part="accordion-button"]:hover {
+  background: color-mix(in srgb, var(--ivory) 5%, transparent) !important;
+}
+
+/* Page-level tag next to the title. */
+#content-area #header [class*="tag"],
+#content-area #header [data-component-part="badge"] {
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important;
+  border-radius: var(--radius-pill) !important;
+  background: transparent !important;
+  color: var(--gold) !important;
+  font: 500 11px/1.4 var(--font) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Table of contents ───────────────────────────────────────────────── */
+
+#table-of-contents,
+#table-of-contents-layout,
+toc,
+nav[aria-label="On this page"],
+nav[aria-label="Table of contents"] {
+  width: var(--docs-toc-width) !important;
+  max-width: var(--docs-toc-width) !important;
+}
+
+body #table-of-contents {
+  margin-top: 0 !important;
+}
+
+#table-of-contents-layout button,
+#table-of-contents h2,
+#table-of-contents .font-medium,
+nav[aria-label="On this page"] h2,
+nav[aria-label="Table of contents"] h2 {
+  margin-bottom: 8px;
+  color: var(--gold) !important;
+  font: 500 12px/1.3 var(--font) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#table-of-contents-layout button svg {
+  color: var(--gold) !important;
+}
+
+toc-item,
+#table-of-contents a,
+nav[aria-label="On this page"] a,
+nav[aria-label="Table of contents"] a {
+  display: block;
+  padding-block: 6px;
+  color: var(--muted) !important;
+  font: 400 14px/1.35 var(--font) !important;
+  transition: color .15s;
+}
+
+#table-of-contents a:hover,
+nav[aria-label="On this page"] a:hover,
+nav[aria-label="Table of contents"] a:hover,
+#table-of-contents li[data-active="true"] > a,
+#table-of-contents a[data-active="true"],
+#table-of-contents a[aria-current] {
+  color: var(--ivory) !important;
+}
+
+/* ── Footer and pagination ───────────────────────────────────────────── */
+
+#footer,
+#pagination {
+  border-color: var(--line) !important;
+  color: var(--muted);
+}
+
+#pagination a {
+  color: var(--ivory) !important;
+}
+
+#pagination a:hover {
+  color: var(--gold) !important;
+}
+
+#footer a {
+  color: var(--muted) !important;
+  transition: color .15s;
+}
+
+#footer a:hover {
+  color: var(--ivory) !important;
+}
+
+#footer a svg[style*="mask-image"] {
+  background-color: currentColor !important;
+}
+
+/* ── Landing (index.mdx, mode: custom) ───────────────────────────────── */
+/* Everything here is scoped to .in-landing, so article pages are untouched.
+   The :is() prefix carries an ID so these rules outrank the article type rules. */
+
+.in-landing {
+  --in-gutter: 32px;
+  --r1: min(150px, 30cqw);
+  --r2: min(235px, 46cqw);
+  --r3: min(320px, 62cqw);
+  --r4: min(420px, 82cqw);
+  width: 100%;
+  overflow-x: clip;
+  color: var(--soft);
+  font: 400 16px/1.6 var(--font);
+}
+
+/* The landing is full width: release the article column and its padding. */
+body #content-area:has(.in-landing) {
+  max-width: none;
+}
+
+#content-container > div:has(> #content-area):has(.in-landing) {
+  padding-inline: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+@media (min-width: 1024px) {
+  #content-container > div:has(> #content-area):has(.in-landing) {
+    padding-top: 0 !important;
+  }
+}
+
+/* No left navigation or table of contents beside the landing. */
+@media (min-width: 1024px) {
+  body:has(.in-landing) :is(#sidebar, #table-of-contents-layout) {
+    display: none !important;
+  }
+}
+
+.in-landing > section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1184px;
+  margin-inline: auto;
+  padding-inline: var(--in-gutter);
+}
+
+/* Hero */
+
+:is(#content-area, #content, html) .in-landing .in-hero {
+  position: relative;
+  padding-top: 88px;
+  text-align: center;
+}
+
+:is(#content-area, #content, html) .in-landing h1.in-title {
+  max-width: 13ch;
+  margin: 0 auto;
+  color: var(--ivory);
+  font: 400 clamp(40px, 7vw, 80px)/1.02 var(--font);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+:is(#content-area, #content, html) .in-landing p.in-lede {
+  max-width: 60ch;
+  margin: 24px auto 0;
+  color: var(--muted);
+  font: 400 clamp(17px, 1.6vw, 19px)/1.5 var(--font);
+  text-wrap: pretty;
+}
+
+:is(#content-area, #content, html) .in-landing p.in-lede-cta {
+  max-width: 60ch;
+  margin: 14px auto 0;
+  color: var(--ivory);
+  font: 500 clamp(15px, 1.4vw, 16px)/1.5 var(--font);
+  text-wrap: pretty;
+}
+
+.in-landing .in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+:is(#content-area, #content, html) .in-landing a.in-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--ivory);
+  border-radius: var(--radius-pill);
+  background: var(--ivory);
+  color: var(--space) !important;
+  font: 500 15px/1 var(--font) !important;
+  text-decoration: none !important;
+  transition: background-color .15s, border-color .15s, color .15s, transform .15s var(--ease);
+}
+
+:is(#content-area, #content, html) .in-landing a.in-btn-primary:hover {
+  border-color: var(--cta-hover);
+  background: var(--cta-hover);
+}
+
+:is(#content-area, #content, html) .in-landing a.in-btn-ghost {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--ivory) !important;
+}
+
+:is(#content-area, #content, html) .in-landing a.in-btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold) !important;
+}
+
+.in-landing a.in-btn:active {
+  transform: translateY(1px);
+}
+
+/* Hero example: orbit rings, the public request, sealed offers arriving */
+
+.in-landing .in-hero-example {
+  container-type: inline-size;
+  margin-top: 8px;
+}
+
+.in-landing .in-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.in-landing .in-hero-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 400px;
+}
+
+.in-landing .in-hero-rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.in-landing .in-hero-ring {
+  --r: var(--r1);
+  position: absolute;
+  top: calc(var(--r) * -1);
+  left: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent);
+  border-radius: 50%;
+  animation: in-orbit 80s linear infinite;
+}
+
+.in-landing .in-hero-ring.r2 { --r: var(--r2); border-color: color-mix(in srgb, var(--ivory) 12%, transparent); animation-duration: 120s; animation-direction: reverse; }
+.in-landing .in-hero-ring.r3 { --r: var(--r3); border-color: color-mix(in srgb, var(--ivory) 8%, transparent); animation-duration: 170s; }
+.in-landing .in-hero-ring.r4 { --r: var(--r4); border-color: color-mix(in srgb, var(--ivory) 5%, transparent); animation: none; }
+
+/* One small body travels each ring. */
+.in-landing .in-hero-ring > i {
+  position: absolute;
+  top: 50%;
+  left: -2.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ice);
+}
+
+.in-landing .in-hero-ring.r2 > i { top: 18%; left: 10%; background: var(--gold); }
+.in-landing .in-hero-ring.r3 > i { top: 80%; left: 9%; background: var(--violet); }
+
+@keyframes in-orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* Sealed offers settle on the orbits. Contents are never shown. */
+.in-landing .in-hero-token {
+  --a: -148deg;
+  --r: var(--r2);
+  position: absolute;
+  top: calc(50% - 17px);
+  left: calc(50% - 17px);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--gold);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--gold) 45%, transparent);
+  opacity: 0;
+  filter: blur(6px);
+  transform: rotate(var(--a)) translateX(calc(var(--r) + 56px)) rotate(calc(var(--a) * -1)) scale(.6);
+  transition: opacity .35s ease-out, filter .5s ease-out, transform .5s ease-in;
+}
+
+.in-landing .in-hero-token.is-in {
+  opacity: 1;
+  filter: blur(0);
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)) scale(1);
+  transition: opacity .5s ease-out, filter .7s ease-out, transform .9s var(--ease);
+}
+
+.in-landing .in-hero-token.t2 { --a: -58deg; --r: var(--r1); }
+.in-landing .in-hero-token.t3 { --a: 24deg; --r: var(--r3); }
+.in-landing .in-hero-token.t4 { --a: 150deg; --r: var(--r2); }
+
+.in-landing .in-hero-card {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  padding: 18px 24px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line-strong));
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow:
+    0 24px 70px -24px color-mix(in srgb, var(--gold) 42%, transparent),
+    0 2px 10px -4px color-mix(in srgb, var(--gold) 30%, transparent);
+  text-align: left;
+}
+
+.in-landing .in-hero-text {
+  position: relative;
+  color: var(--ivory);
+  font: 400 18px/1.4 var(--font);
+  letter-spacing: -0.01em;
+  transition: opacity .4s ease-out;
+}
+
+.in-landing .in-hero-ghost {
+  visibility: hidden;
+}
+
+.in-landing .in-hero-live {
+  position: absolute;
+  inset: 0;
+}
+
+.in-landing .in-hero-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  margin-left: 2px;
+  background: var(--gold);
+  vertical-align: -0.16em;
+}
+
+.in-landing .in-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 13px/1.4 var(--font);
+  transition: opacity .4s ease-out;
+}
+
+.in-landing .in-hero-facts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  opacity: 0;
+}
+
+.in-landing .is-published .in-hero-facts {
+  opacity: 1;
+  transition: opacity .5s ease-out;
+}
+
+.in-landing .in-hero-facts > span + span::before {
+  content: "·";
+  margin-inline: 8px;
+  color: var(--dim);
+}
+
+.in-landing .in-hero-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.in-landing .in-hero-count.has-offers {
+  color: var(--gold);
+  animation: in-count .6s var(--ease);
+}
+
+@keyframes in-count {
+  from { opacity: .3; transform: translateY(4px); }
+}
+
+.in-landing .is-leaving :is(.in-hero-text, .in-hero-meta) {
+  opacity: 0;
+}
+
+:is(#content-area, #content, html) .in-landing p.in-note {
+  max-width: 62ch;
+  margin: 0 auto;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--font);
+}
+
+:is(#content-area, #content, html) .in-landing :is(.in-note, .in-more) a {
+  color: var(--ivory);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .15s;
+}
+
+:is(#content-area, #content, html) .in-landing :is(.in-note, .in-more) a:hover {
+  color: var(--gold);
+}
+
+/* Sections */
+
+:is(#content-area, #content, html) .in-landing .in-section {
+  margin-top: 112px;
+}
+
+:is(#content-area, #content, html) .in-landing .in-section:last-child {
+  padding-bottom: 120px;
+}
+
+:is(#content-area, #content, html) .in-landing h2.in-h2 {
+  margin: 0;
+  color: var(--ivory);
+  font: 400 clamp(28px, 3.4vw, 40px)/1.1 var(--font);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+:is(#content-area, #content, html) .in-landing p.in-sub {
+  max-width: 58ch;
+  margin: 12px 0 36px;
+  color: var(--muted);
+  font: 400 17px/1.5 var(--font);
+}
+
+/* Cards on the landing take the article card look. */
+.in-landing .card {
+  min-width: 0;
+  background: var(--panel) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-m) !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) {
+  .in-landing a.card:hover {
+    border-color: var(--gold) !important;
+  }
+}
+
+.in-landing .card [data-component-part="card-content"],
+.in-landing .card [data-component-part="card-content"] :is(p, span) {
+  color: var(--muted) !important;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.in-landing .card [data-component-part="card-icon"] svg {
+  color: var(--gold) !important;
+}
+
+.in-landing .card [data-component-part="card-icon"] svg[style*="mask-image"] {
+  background-color: var(--gold) !important;
+}
+
+/* The four stages: gold rings joined by one line, as in the article steps. */
+:is(#content-area, #content, html) .in-landing ol.in-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(#content-area, #content, html) .in-landing .in-steps > li {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+.in-landing .in-steps > li::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 44px;
+  right: -20px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.in-landing .in-steps > li:last-child::before {
+  display: none;
+}
+
+.in-landing .in-step-n {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font: 500 14px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#content-area, #content, html) .in-landing h3.in-step-title {
+  margin: 20px 0 8px;
+  color: var(--ivory);
+  font: 500 18px/1.3 var(--font);
+  letter-spacing: -0.02em;
+}
+
+:is(#content-area, #content, html) .in-landing p.in-step-text {
+  margin: 0;
+  color: var(--muted);
+  font: 400 15px/1.55 var(--font);
+}
+
+:is(#content-area, #content, html) .in-landing p.in-more {
+  margin: 40px 0 0;
+  font: 400 16px/1.5 var(--font);
+}
+
+@media (max-width: 960px) {
+  .in-landing .card-group {
+    --cols: 2 !important;
+  }
+
+  :is(#content-area, #content, html) .in-landing ol.in-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .in-landing .in-steps > li:nth-child(2n)::before {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .in-landing {
+    --in-gutter: 16px;
+  }
+
+  :is(#content-area, #content, html) .in-landing .in-hero {
+    padding-top: 56px;
+  }
+
+  .in-landing .in-hero-stage {
+    height: 360px;
+  }
+
+  .in-landing .in-hero-token.t1 { --a: -122deg; }
+  .in-landing .in-hero-token.t2 { --a: -64deg; --r: var(--r2); }
+  .in-landing .in-hero-token.t3 { --a: 62deg; --r: var(--r2); }
+  .in-landing .in-hero-token.t4 { --a: 118deg; }
+
+  .in-landing .in-hero-text {
+    font-size: 16px;
+  }
+
+  :is(#content-area, #content, html) .in-landing .in-section {
+    margin-top: 80px;
+  }
+
+  :is(#content-area, #content, html) .in-landing ol.in-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .in-landing .in-steps > li {
+    padding-left: 52px !important;
+  }
+
+  .in-landing .in-step-n {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .in-landing .in-steps > li::before,
+  .in-landing .in-steps > li:nth-child(2n)::before {
+    display: block;
+    top: 40px;
+    bottom: -24px;
+    left: 16px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .in-landing .in-steps > li:last-child::before {
+    display: none;
+  }
+
+  :is(#content-area, #content, html) .in-landing h3.in-step-title {
+    margin-top: 4px;
+  }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 1079px) {
+  .nav-tabs,
+  nav-tabs {
+    overflow-x: auto;
+  }
+
+  #content-container > div:has(> #content-area) {
+    padding: 48px 24px;
+  }
+
+  #content-side-layout,
+  #table-of-contents,
+  #table-of-contents-layout,
+  nav[aria-label="On this page"],
+  nav[aria-label="Table of contents"] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #navbar [class~="h-16"] {
+    padding-inline: 16px !important;
+  }
+
+  /* Small screens keep the name only, like the landing. */
+  #navbar a:has(.nav-logo)::after,
+  #navbar a:has(.nav-logo) .nav-logo {
+    display: none !important;
+  }
+
+  :has(> #content-container) {
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  #content-container {
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+    width: 100% !important;
+  }
+
+  #content-container > div:has(> #content-area) {
+    padding: 32px 16px !important;
+    padding-top: 150px !important;
+  }
+
+  body #content-area {
+    max-width: none;
+    padding-inline: 0 !important;
+  }
+
+  body #content-area h1,
+  body #content h1 {
+    max-width: none;
+    font-size: 30px;
+  }
+
+  body #content-area h2:not([data-component-part="card-title"]) {
+    font-size: 22px;
+  }
+}
+
+/* ── Open in agent (snippets/open-in-agent.jsx) ──────────────────────── */
+
+:is(#content-area, #content, html) .oia {
+  margin: 20px 0 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+}
+
+:is(#content-area, #content, html) .oia p.oia-lead {
+  margin: 0 0 14px;
+  color: var(--soft);
+  font: 400 15px/1.55 var(--font);
+}
+
+:is(#content-area, #content, html) .oia button.oia-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ivory);
+  border-radius: var(--radius-pill);
+  background: var(--ivory);
+  color: var(--space);
+  font: 500 14px/1 var(--font);
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, transform .15s var(--ease);
+}
+
+:is(#content-area, #content, html) .oia button.oia-btn:hover {
+  border-color: var(--cta-hover);
+  background: var(--cta-hover);
+}
+
+:is(#content-area, #content, html) .oia button.oia-btn:active {
+  transform: translateY(1px);
+}
+
+:is(#content-area, #content, html) .oia button.oia-btn:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+:is(#content-area, #content, html) .oia .oia-logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+:is(#content-area, #content, html) .oia .oia-arrow {
+  font-size: 13px;
+}
+
+:is(#content-area, #content, html) .oia p.oia-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--font);
+}

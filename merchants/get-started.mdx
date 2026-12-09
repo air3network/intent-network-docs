@@ -1,0 +1,56 @@
+---
+title: "Get started"
+description: "The developer setup for checking the proofs buyers' agents share with your store. New to Intent Network? Start with Becoming a seller."
+keywords: ["merchant onboarding", "verification program", "programId", "sandbox", "Developer Dashboard", "partner account"]
+---
+
+<Note>Merchant integration is not open yet. This page describes how the merchant side is designed to work. To register your interest, see [Making your product available](/sellers/making-your-product-available).</Note>
+
+To accept requests from buyers' agents, your backend performs three tasks. It states which proofs it accepts, challenges each agent with a fresh nonce, and verifies the presentation the agent returns.
+
+This page lists what to prepare and configure before you build the integration.
+
+## Before you start
+
+- **An AIR partner account.** You create verification programs in the AIR Developer Dashboard. Use [sandbox](https://developers.sandbox.air3.com/dashboard) for development and [production](https://developers.air3.com/dashboard) for launch.
+- **A clearly defined first offer.** Choose one benefit with defined eligibility, such as a member price for a loyalty tier. See [Making offers](/merchants/making-offers).
+- **The credentials you accept.** Identify the issuer and credential type that support that eligibility. Verification does not create a missing credential. If customers do not hold one yet, the issuer needs an [issuance flow](https://docs.air3.com/products/identity/issuing-credentials).
+
+## Set up
+
+<Steps>
+ <Step title="Create a verification program">
+ In the Developer Dashboard, open **Verifier** → **Program** and create an `SD_JWT_VC` program for the credential you accept. Set the requested claims and, optionally, the trusted issuer DID and the revocation check. Publish the program and record the `programId`, the issuer DID, and the credential type (`vct`).
+
+ See [Verifying credentials](https://docs.air3.com/products/identity/verify) in the AIR documentation.
+ </Step>
+ <Step title="Publish your verification requirements">
+ A buyer's agent needs your `programId` and the fields to disclose before it can run your program. Agree on how you publish these values with the agent builders you work with. The [KYA at the edge](https://docs.air3.com/products/agents/edge-gating-cloudflare) example serves them from `/.well-known/air-kya`.
+ </Step>
+ <Step title="Add a nonce endpoint">
+ Issue a single-use, short-lived nonce for each request and store it against the session. The agent passes the nonce to AIR, and the presentation it returns is bound to that nonce. See [Verifying buyer agents](/merchants/verifying-buyer-agents).
+ </Step>
+ <Step title="Verify presentations on your backend">
+ Check the issuer signature, disclosures, expiry, credential type, and key binding before you apply a benefit. See [Checking proofs](/merchants/checking-proofs).
+ </Step>
+ <Step title="Accept a checkout handoff (optional)">
+ To receive the customer's account ID at checkout, your merchant must be mapped to a checkout target. Contact the AIR team to set this up. The checkout token identifies the customer and does not authorize payment. See [Checkout and settlement](/merchants/checkout-and-settlement).
+ </Step>
+</Steps>
+
+## Environments
+
+Buyers' agents call two AIR hosts. Your backend does not call these hosts to check a presentation. You do need to know which environment an agent is using, because sandbox credentials and programs do not carry over to production.
+
+| Environment | AIR API (keys, sessions, checkout) | Credential API (list, verify) |
+| --- | --- | --- |
+| Sandbox | `https://air.api.sandbox.air3.com` | `https://credential-testnet.api.sandbox.air3.com` |
+| Production | `https://air.api.air3.com` | `https://credential-mainnet.api.air3.com` |
+
+Use the sandbox Developer Dashboard with the sandbox hosts, and the production dashboard with the production hosts.
+
+## Next steps
+
+- [How it works](/merchants/how-it-works)
+- [Merchant quickstart](/quickstarts/merchant)
+- [Keys, scopes and tokens](/architecture/keys-scopes-tokens)

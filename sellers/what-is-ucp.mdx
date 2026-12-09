@@ -1,0 +1,80 @@
+---
+title: "What is UCP ?"
+description: "The Universal Commerce Protocol (UCP) is an open standard that lets AI agents find out what a store supports and complete a purchase through the merchant's checkout."
+keywords: ["UCP", "Universal Commerce Protocol", "agentic commerce", "merchants", "checkout", "UCP profile", "capabilities"]
+---
+
+The Universal Commerce Protocol (UCP) is an open standard for agentic commerce. It gives AI agents and stores a common language, so an agent can find out what a store supports and complete a purchase without a custom integration for each agent.
+
+UCP is open source under the Apache 2.0 license. It is maintained by the UCP Authors and co-developed by commerce platforms, retailers, and payment providers. The specification is published at [ucp.dev](https://ucp.dev).
+
+To see where a store stands today, see [Getting ready for UCP](/sellers/getting-ready-for-ucp).
+
+## Why it matters to merchants
+
+When a customer asks an AI agent to shop for them, the agent needs a way to read a store's catalog and use its checkout. Without a shared standard, every agent needs its own integration with every store.
+
+- **One integration, many agents.** A merchant publishes what its store supports once, and any UCP-compatible agent can use it.
+- **The merchant keeps control.** The merchant sets its own products, prices, and terms, and typically remains the merchant of record.
+- **Payment stays with the merchant's provider.** The merchant charges the customer through its own payment service provider.
+- **It builds on open standards.** UCP runs over REST, MCP, and A2A, and it is compatible with the Agent Payments Protocol (AP2).
+
+## How it works
+
+<Steps>
+  <Step title="The merchant publishes a profile">
+    The merchant publishes a JSON profile at `/.well-known/ucp` on the store's domain. The profile lists the services and capabilities the store supports and the payment handlers it accepts.
+  </Step>
+  <Step title="An agent discovers the store">
+    An agent reads the profile and sends its own profile with each request. The merchant's side works out which capabilities both support. The two sides don't need an agreement in advance.
+  </Step>
+  <Step title="The agent shops for the customer">
+    The agent uses the shared capabilities, such as browsing the catalog, building a cart, and starting a checkout.
+  </Step>
+  <Step title="The customer pays through the merchant's checkout">
+    The agent supplies a payment credential the customer has approved, and the merchant charges it through its own payment service provider. The merchant can then send order updates back to the agent.
+  </Step>
+</Steps>
+
+## Building blocks
+
+| Term | What it means |
+| --- | --- |
+| **Profile** | A JSON document at `/.well-known/ucp` that describes what the store supports. It is the first thing an agent reads. |
+| **Service** | An area of commerce, such as shopping, with the endpoint and transport an agent uses to reach it. |
+| **Capability** | A versioned feature within a service. The shopping capabilities are catalog, cart, checkout, identity linking, and order. |
+| **Extension** | An optional addition to a capability, such as fulfillment options or discounts. |
+| **Transport** | How an agent calls the store: REST, MCP, A2A, or an embedded checkout. |
+| **Payment handler** | A specification for how a payment method is processed. The profile lists the handlers the merchant accepts. |
+| **Version** | A dated release of the protocol, written as `YYYY-MM-DD`. |
+
+UCP uses its own names for the parties. The store is the **business**, and the agent or app acting for the customer is the **platform**.
+
+For the full definitions, see the [core concepts](https://ucp.dev/documentation/core-concepts/) and the [specification](https://ucp.dev/latest/specification/overview/) on ucp.dev.
+
+## How UCP relates to Intent Network
+
+UCP and Intent Network cover different layers. UCP standardizes how an agent completes a checkout. Intent Network is designed as the discovery and trust layer beside it, where buyers publish requests and merchants' agents respond with sealed offers.
+
+Sealed offers are designed as ready-to-pay UCP checkouts, and the buyer pays in the merchant's checkout. See [Payment and agent protocols](/architecture/payment-and-agent-protocols).
+
+<Info>The network flow is not live. See [Availability](/overview/availability).</Info>
+
+UCP is not specific to Intent Network. A store that supports UCP can work with any UCP-compatible agent.
+
+## Check your store
+
+<CardGroup cols={2}>
+  <Card title="Check your UCP readiness" icon="clipboard-check" href="https://air-ucp-registry.netlify.app/readiness" cta="Run a free check" arrow>
+    Enter your store's website and see how ready it is for AI shopping agents.
+  </Card>
+  <Card title="Talk to the AIR team" icon="handshake" href="https://air3.com/partner-with-us" cta="Contact us" arrow>
+    Learn more about UCP, or get help implementing it for your store.
+  </Card>
+</CardGroup>
+
+## Related
+
+- [Getting ready for UCP](/sellers/getting-ready-for-ucp)
+- [Making your product available](/sellers/making-your-product-available)
+- [Sealed offers](/concepts/sealed-offers)

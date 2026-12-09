@@ -1,0 +1,133 @@
+---
+title: "Presenting proofs"
+description: "Learn how to run a merchant's verification program against a user's credentials and deliver a presentation the merchant can verify independently."
+keywords: ["presenting proofs", "verify-by-agent", "SD-JWT", "verification program", "nonce", "selective disclosure", "fieldsToDisclose"]
+---
+
+A proof is evidence of a fact the user has approved sharing, such as a loyalty tier or a membership. It is derived from an issuer-signed AIR credential.
+
+Your agent backend presents a proof by running the merchant's verification program. A compliant result includes an SD-JWT presentation that the merchant can verify independently, without relying on your backend's report.
+
+Before you start, your agent needs a bound key with the `credentials.verify` scope. See [User consent](/agent-builders/user-consent) and [Get started](/agent-builders/get-started).
+
+## Agree on the program with the merchant
+
+The merchant decides which claims and issuers it accepts and configures them in a verification program. Obtain two values from the merchant for each request:
+
+- The **`programId`** it accepts.
+- A **single-use nonce**, when the merchant verifies the presentation independently.
+
+When the merchant generates the nonce, the presentation is bound to the merchant's challenge. A merchant that enforces the nonce can reject a presentation created for an earlier challenge, and a presentation bound to one challenge does not satisfy another.
+
+## Verify the credential
+
+<Steps>
+ <Step title="Open a session with only the verify scope">
+ Exchange the agent key for a 15-minute agent JWT on the AIR API.
+
+ ```bash
+ curl -X POST "$AIR_API/v2/auth/agent/session" \
+ -H "Content-Type: application/json" \
+ -H "x-partner-id: $PARTNER_ID" \
+ -H "x-agent-api-key: $AGENT_API_KEY" \
+ -d '{ "scope": "openid credentials.verify" }'
+ ```
+
+ The response includes `accessToken`, which is the agent JWT. It has no refresh token, so open a new session when it expires.
+ </Step>
+ <Step title="Run the merchant's verification program">
+ Call [Verify a credential](https://docs.air3.com/api-reference/agents/verify-credential-by-agent) on the Credential API with the merchant's program and nonce.
+
+ <CodeGroup>
+ ```bash cURL
+ curl -X POST "$CREDENTIAL_API/v2/credentials/verify-by-agent" \
+ -H "Content-Type: application/json" \
+ -H "Authorization: Bearer $AGENT_JWT" \
+ -d '{
+ "programId": "<merchant-accepted-program>",
+ "fieldsToDisclose": ["tier"],
+ "nonce": "<merchant-challenge>"
+ }'
+ ```
+
+ ```ts TypeScript
+ const res = await fetch(`${CREDENTIAL_API}/v2/credentials/verify-by-agent`, {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json",
+ Authorization: `Bearer ${accessToken}`,
+ },
+ body: JSON.stringify({
+ programId: "<merchant-accepted-program>",
+ fieldsToDisclose: ["tier"],
+ nonce: merchantChallenge,
+ }),
+ });
+ const { verificationResult } = await res.json();
+ ```
+ </CodeGroup>
+
+ ```json
+ {
+ "verificationResult": {
+ "status": "Compliant",
+ "verifiablePresentation": {
+ "@context": ["https://www.w3.org/2018/credentials/v1"],
+ "type": ["VerifiablePresentation"],
+ "holder": "did:…",
+ "verifiableCredential": ["<issuer-jwt>~<disclosure: tier>~<kb-jwt>"]
+ }
+ }
+ }
+ ```
+
+ This endpoint accepts agent JWTs only. A request with a user JWT returns `403`.
+ </Step>
+ <Step title="Deliver the presentation to the merchant">
+ Send `verifiablePresentation` to the merchant in the format you have agreed on. The merchant verifies it and returns the price or benefit for which the user qualifies.
+ </Step>
+</Steps>
+
+## Choose what to disclose
+
+| `fieldsToDisclose` | What the presentation contains |
+| --- | --- |
+| Omitted | For an SD-JWT program, the claims the program queries. |
+| A list, such as `["tier"]` | The named claims. |
+| `"*"` | Every disclosable claim. |
+
+Disclose only what the merchant needs for the offer. A member price requires the tier, not the user's full membership history.
+
+The `nonce` is required when the credential was issued with `cnf.jwk`. Every AIR-issued SD-JWT credential includes it.
+
+## Handle each result
+
+| Result | Meaning | What to do |
+| --- | --- | --- |
+| `Compliant` | The user's credential satisfies the program. `verifiablePresentation` is included. | Deliver the presentation to the merchant. |
+| `Non-Compliant` | A credential exists, but it does not satisfy the verification conditions. | Continue at the standard price. |
+| `NotFound` | The user has no matching credential. | Continue at the standard price, or direct the user to the issuer. Verification does not issue a credential. |
+| `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. | Retry the operation. Do not interpret a storage error as an eligibility failure. |
+
+## What the merchant can rely on
+
+The evidence you deliver determines what the merchant can verify and what it has to trust.
+
+| Merchant receives | Merchant verifies | Merchant relies on |
+| --- | --- | --- |
+| **The SD-JWT presentation** (recommended) | Issuer signature against its accepted issuers, disclosures, `vct`, expiry, the key-binding JWT (nonce, `aud`, `iat`, `sd_hash`), and revocation | The issuer, together with its own verification implementation and the applicable key and revocation information |
+| **Only the `status`** from your backend | Nothing cryptographic | Your backend's report. The `status` field is not signed. |
+
+Deliver the presentation whenever possible. A merchant that relies on `status` alone accepts your backend's attestation, which does not provide the same assurance as independent verification.
+
+## Optional: list the user's credentials
+
+With the `credentials.read` scope, your agent can [list the user's credentials](https://docs.air3.com/api-reference/agents/list-credentials) to see which issuers and credential types are available. Listing is optional when you already know the program. Only the verification result shows whether a program is satisfied.
+
+A verified proof establishes eligibility. It does not authorize disclosure beyond the program, a purchase, or a payment.
+
+## Next steps
+
+- [Checking proofs](/merchants/checking-proofs): the merchant's side of this exchange
+- [Proofs and disclosure](/concepts/proofs-and-disclosure)
+- [Verify with SD-JWT](https://docs.air3.com/products/identity/verify-sd-jwt) on docs.air3.com

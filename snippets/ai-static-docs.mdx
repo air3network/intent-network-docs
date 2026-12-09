@@ -1,0 +1,32 @@
+## Static docs files
+
+If your AI tool doesn't support MCP yet, use the static documentation files that Intent Network publishes instead.
+
+<Warning>
+ Static files are snapshots and may not include the latest updates. Use the Docs MCP server when your tool supports it, so your agent works from current documentation.
+</Warning>
+
+## Choose a file
+
+- **`llms.txt`**: A curated overview of Intent Network. Use it to direct an agent to the relevant pages, explain the product structure, and identify the appropriate integration path.
+- **`llms-full.txt`**: A complete static snapshot of the documentation. Use it when your tool needs comprehensive reference material in a single file.
+
+## Set up Cursor
+
+<Steps>
+ <Step title="Open the docs settings">
+ Go to **Settings** → **Features** → **Docs**.
+ </Step>
+
+ <Step title="Add the overview file">
+ Click **Add new doc** and paste the following URL: `https://docs.intentnetwork.io/llms.txt`
+ </Step>
+
+ <Step title="Add the full snapshot (optional)">
+ If your agent needs more detailed static reference material, also add: `https://docs.intentnetwork.io/llms-full.txt`
+ </Step>
+
+ <Step title="Reference the docs in chat">
+ Select **@docs** → **Intent Network** in your AI chat to give the agent access to the documentation.
+ </Step>
+</Steps>

@@ -1,0 +1,111 @@
+---
+title: "Checking proofs"
+description: "Interpret the verification result a buyer's agent sends you, verify the SD-JWT presentation it carries, and distinguish a missing credential from a storage error."
+keywords: ["verify-by-agent", "SD-JWT", "KB-JWT", "NotFound", "Non-Compliant", "CREDENTIAL_STORAGE_UNAVAILABLE", "502", "proofs"]
+---
+
+A proof is a fact the customer approves sharing, such as a loyalty tier, backed by an AIR credential. The buyer's agent obtains it by running your verification program and then passes the result to your backend.
+
+Verifying that result is your responsibility. This page describes what the agent sends, what each outcome means, and which checks you perform before you apply a benefit. A verified proof establishes the disclosed claim. It does not authenticate the agent that delivered it or authorize a purchase.
+
+## How the agent obtains the presentation
+
+The agent's backend calls [Verify a credential](https://docs.air3.com/api-reference/agents/verify-credential-by-agent) with your program and your nonce:
+
+```bash
+curl -X POST "$CREDENTIAL_API/v2/credentials/verify-by-agent" \
+ -H "Content-Type: application/json" \
+ -H "Authorization: Bearer $AGENT_JWT" \
+ -d '{ "programId": "<your program>", "fieldsToDisclose": ["tier"], "nonce": "<your nonce>" }'
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `programId` | Yes | The verification program you accept. |
+| `fieldsToDisclose` | No | Omit it, pass `"*"`, or pass a non-empty list. For SD-JWT programs, omitting it discloses the claims the program queries. `"*"` attaches every disclosable claim. |
+| `nonce` | When the credential has `cnf.jwk` | Your challenge, bound into the key-binding JWT. Every AIR-issued SD-JWT credential has `cnf.jwk`. |
+
+The endpoint accepts only agent JWTs that carry the `credentials.verify` scope. A user JWT receives a `403` response.
+
+## What the agent sends you
+
+A `Compliant` result has the following structure:
+
+```json
+{
+ "verificationResult": {
+ "status": "Compliant",
+ "verifiablePresentation": {
+ "@context": ["https://www.w3.org/2018/credentials/v1"],
+ "type": ["VerifiablePresentation"],
+ "holder": "did:…",
+ "verifiableCredential": ["<issuer-jwt>~<disclosure: tier>~<kb-jwt>"]
+ }
+ }
+}
+```
+
+For SD-JWT programs, each entry in `verifiableCredential` is a compact presentation string: `<Issuer-JWT>~<disclosures>~<KB-JWT>`. That string is the only signed part of the result. The wrapper, including `status` and `holder`, is not signed, so derive every value you rely on from the compact SD-JWT.
+
+Agree with the agent builder whether the agent sends you the complete result or only the compact string. In either case, verify the string on your own backend.
+
+## Verification outcomes
+
+| Response | Meaning | Recommended action |
+| --- | --- | --- |
+| `200` `status: "Compliant"` | A matching credential meets the program's conditions. | Verify the presentation, then apply the benefit. |
+| `200` `status: "Non-Compliant"` | A credential was found, but it does not meet the conditions. | Return your standard offer. |
+| `200` `status: "NotFound"` | The customer has no matching credential. | Return your standard offer, or direct the customer to issuance. |
+| `502` `CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. | Retry. Do not treat the response as "not eligible". |
+| `401` | The agent JWT is expired or invalid. | The agent creates a new session and retries. |
+| `403` `FORBIDDEN` | The caller used a user JWT, or an agent JWT without `credentials.verify`. | The agent needs a key with the required scope. |
+
+Only a `Compliant` result carries a presentation.
+
+### Distinguish `NotFound` from a `502` error
+
+Neither response includes a presentation, so the two can appear similar to your backend. They have opposite meanings.
+
+- **`200` with `status: "NotFound"`** is a completed check. AIR read the customer's credentials and found none that matches your program. On this evidence, the customer does not qualify. Verification does not issue a missing credential, so a retry returns the same result.
+- **`502` with `code: "CREDENTIAL_STORAGE_UNAVAILABLE"`** means the check did not take place. AIR could not read credential storage, so the response says nothing about whether the customer qualifies. The error body has this structure:
+
+ ```json
+ { "code": "CREDENTIAL_STORAGE_UNAVAILABLE", "message": "Failed to read credential envelope" }
+ ```
+
+If you treat a `502` as `NotFound`, a qualifying customer receives your standard price with no indication of the cause. Ask agent builders to retry a `502` and to report it to you as an error, not as a negative result. If your nonce expires in the meantime, the agent requests a new one. Do not record the customer as ineligible.
+
+## Check the presentation
+
+Run these checks on your backend before you apply a benefit. They are the same checks any SD-JWT verifier performs. The complete procedure and a reference implementation are available in [Verify with SD-JWT](https://docs.air3.com/products/identity/verify-sd-jwt#checks) in the AIR documentation.
+
+**Always:**
+
+1. `iss` is on your issuer allowlist. Take the issuer's key source from your own configuration, never from a URL in the token.
+2. The issuer signature is valid.
+3. The digest of every disclosure appears in the signed payload.
+4. `exp` has not passed, and `nbf`, if present, has.
+5. `vct` is the credential type you expect.
+6. Every field you requested is present among the verified claims.
+7. Optionally, the credential has not been revoked.
+
+**When you sent a nonce and the credential has `cnf.jwk`:**
+
+1. A KB-JWT is present. If it is missing, reject the presentation, because the key binding has been removed.
+2. Its header is `typ: kb+jwt` with `alg: ES256`, and its signature verifies against `cnf.jwk`.
+3. `nonce` equals the nonce you issued. Read and delete the nonce in a single atomic operation so that it is accepted only once.
+4. `aud` equals your `programId`.
+5. `iat` is recent and falls within your freshness window.
+6. `sd_hash` matches the token up to and including the `~` before the KB-JWT.
+
+Reject any presentation whose KB-JWT has a `nonce`, `aud`, signature, or `sd_hash` that does not match.
+
+## Request only the claims you need
+
+Your verification program determines which claims the customer shares. Request the claim that supports your eligibility decision, such as the tier, and not the customer's full history. Any party that receives disclosed claims is responsible for handling them appropriately. See [Proofs and disclosure](/concepts/proofs-and-disclosure).
+
+## Next steps
+
+- [Making offers](/merchants/making-offers)
+- [Presenting proofs](/agent-builders/presenting-proofs), the agent builder's side of this exchange
+- [Errors](/reference/errors)

@@ -1,0 +1,104 @@
+---
+title: "Verifying buyer agents"
+description: "Define your verification requirements, bind customer proofs to individual requests, and select the trust model appropriate for your merchant integration."
+keywords: ["know your agent", "KYA", "buyer agent", "nonce", "independent verification", "trust model", "receiving application"]
+---
+
+When a buyer's agent requests a member price, an upgrade, or access to a customer account, the merchant needs evidence that the customer qualifies. The evidence must also be bound to the merchant's challenge to protect against replay attacks.
+
+Credential verification, agent authentication, and transaction authorization are separate checks. A verified customer claim does not establish that the presenting agent is authorized to place an order or spend money.
+
+## What you can verify today
+
+The current AIR Agent APIs provide the following mechanisms:
+
+- **Verification program:** A presentation allows you to verify that a trusted issuer attests to a customer claim and that the credential holder's key has signed a key-binding JWT for your challenge.
+- **Agent key scopes:** Scopes restrict the operations an agent can request from AIR. An agent requires `credentials.verify` to run a verification program and `commerce.checkout` to mint a merchant checkout token.
+- **Merchant checkout token:** For supported checkout integrations, the merchant receives an audience-restricted token that it must verify. See [Checkout and settlement](/merchants/checkout-and-settlement).
+
+A valid presentation provides evidence of the disclosed claim and its binding to the merchant's challenge. It does not independently establish the identity of the agent that delivered it. Define and document the handoff authentication mechanism with the agent builder.
+
+## Verify a customer proof presented by a buyer's agent
+
+<Steps>
+ <Step title="Define your verification requirements">
+ Create a verification program for the claim required by your offer, such as a loyalty tier. Configure the issuers you trust and request only the fields necessary for your eligibility decision.
+
+ See [Get started](/merchants/get-started#set-up).
+ </Step>
+ <Step title="Publish your verification policy">
+ Provide agents with the accepted `programId`, required disclosure fields, and trusted issuers.
+
+ Maintain these requirements on your backend. Do not allow callers to select an arbitrary verification program or issuer in place of your configured policy.
+ </Step>
+ <Step title="Generate a request-specific challenge">
+ Generate a cryptographically random nonce on your backend for each request and associate it with the corresponding session.
+
+ ```ts
+ import { randomBytes } from "node:crypto";
+
+ const nonce = randomBytes(16).toString("base64url"); // at least 128 bits
+ ```
+
+ Return the nonce with your `programId`. Configure a short expiration period and accept each nonce only once. The KYA at the edge example uses a 60-second nonce lifetime.
+ </Step>
+ <Step title="Receive the presentation">
+ The agent runs your verification program using the supplied nonce and returns an SD-JWT presentation.
+
+ See [Checking proofs](/merchants/checking-proofs#what-the-agent-sends-you) for the presentation format.
+ </Step>
+ <Step title="Consume the nonce and verify the presentation">
+ Read and delete the nonce in a single atomic operation, rejecting missing, expired, or previously consumed challenges. Then perform all required presentation checks before accepting the disclosed claims.
+
+ Atomic consumption prevents two submissions using the same challenge from both succeeding. The key-binding JWT binds the presentation to the merchant-generated nonce, preventing an old presentation from satisfying a new challenge when all required checks are enforced.
+
+ See [Checking proofs](/merchants/checking-proofs#check-the-presentation).
+ </Step>
+ <Step title="Apply your eligibility rules">
+ Evaluate the verified claims against your merchant policies. Return the applicable benefit, request additional evidence, or provide your standard offer.
+
+ A successful credential verification does not authorize a payment. Apply separate transaction authorization controls where required.
+ </Step>
+</Steps>
+
+## Select a trust model
+
+Merchants can verify the presentation independently or rely on an agreed backend attestation model. These approaches provide different levels of assurance.
+
+| Trust model | Evidence received | Verification performed | Trust assumptions |
+| --- | --- | --- | --- |
+| **Independent verification** (recommended) | Compact SD-JWT presentation | Issuer signature against the merchant's issuer allowlist; disclosures; `vct`; `exp`; key-binding JWT (`nonce`, `aud`, `iat`, `sd_hash`); revocation. The nonce must match the merchant's challenge and `aud` must match the merchant's `programId`. | Trusted issuer, correct verification implementation, and applicable key and revocation information. Agent handoff authentication remains separate. |
+| **Backend attestation** | A `status` reported by the agent backend | No cryptographic verification of the underlying presentation | The authenticated agent backend and the agreed reporting mechanism. The `status` field is not signed. |
+
+Use backend attestation only when you have an established trust agreement with the agent backend and authenticate its requests. An unauthenticated caller can submit an arbitrary `status` value.
+
+## Verify requests at the edge
+
+For agents interacting with your application over HTTP, verification can take place before requests reach your origin infrastructure.
+
+The [Know Your Agent (KYA) at the edge](https://docs.air3.com/products/agents/edge-gating-cloudflare) example in the AIR documentation demonstrates a Cloudflare Worker that publishes verification policies, generates nonces, verifies presentations, and forwards verified claims to the origin.
+
+## Security considerations
+
+| Risk | Recommended control |
+| --- | --- |
+| Presentation replay | Generate your own short-lived, single-use nonces and consume them atomically before completing verification. |
+| Multiple agent keys for one customer | Apply rate limits per customer where you have a reliable customer identifier, rather than relying only on agent keys. |
+| Spoofed verification status | Independently verify the SD-JWT presentation rather than trusting an unsigned `status`. |
+| Unauthorized spending or overspending | Enforce authorization and spending limits in your payment flow. Current AIR Agent APIs do not enforce spending limits. |
+| Unverified requests to gated endpoints | Reject requests without valid evidence and make the applicable verification policy discoverable to agents. |
+
+## Planned delegation capabilities
+
+Delegation credentials are intended to enable merchants to verify the relationship between a user, a delegated agent, and the specific action being requested.
+
+This would allow a merchant to verify that the requester is the delegated agent, that the grant covers the receiving application and action, that the grant has not expired or been revoked, and that the evidence is bound to the current interaction.
+
+These delegation credentials are not available in the current AIR Agent APIs. Do not treat a credential presentation, agent key scope, or merchant checkout token as a substitute for independently verifiable action-specific delegation.
+
+## Next steps
+
+- [Checking proofs](/merchants/checking-proofs)
+- [Agent identity](/concepts/agent-identity)
+- [Delegation and mandates](/concepts/delegation-and-mandates)
+- [Trust model](/concepts/trust-model)

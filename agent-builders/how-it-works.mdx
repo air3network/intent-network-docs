@@ -1,0 +1,110 @@
+---
+title: "How it works"
+description: "Follow a single purchase journey from user consent to merchant checkout, and understand which party verifies what at each step."
+keywords: ["how it works", "agent builders", "sequence diagram", "agent session", "verify-by-agent", "checkout session", "member price"]
+---
+
+An agent's request to a merchant raises four separate questions. AIR provides the mechanisms behind the first three. The fourth remains with the merchant's payment flow.
+
+| Question | Answered by |
+| --- | --- |
+| Which agent is calling? | Agent authentication to AIR: the agent API key, or a P-256 signature from the agent's own key. |
+| Which user does it represent, and what can it request? | The user's agent binding and its scopes. |
+| Does the user qualify? | Credential verification, which returns an SD-JWT presentation. |
+| Can it pay? | The merchant's checkout and payment flow, which is outside the Agent APIs. |
+
+Each answer stands on its own. A valid agent key does not establish eligibility. A verified Gold tier does not authorize a purchase. The presentation a merchant receives is evidence of the disclosed claim; it does not independently authenticate the agent that delivers it.
+
+## Example journey: from member price to checkout
+
+```mermaid
+sequenceDiagram
+ autonumber
+ actor U as User
+ participant A as Your app and agent backend
+ participant AIR as AIR API
+ participant CR as Credential API
+ participant M as Merchant
+
+ Note over U,AIR: Agent binding (once)
+ U->>A: Approve agent and scopes on your consent screen
+ A->>AIR: POST /v2/auth/agent/keys/partner
+ AIR-->>A: agentApiKey (returned once)
+
+ Note over A,CR: Eligibility (per task)
+ A->>AIR: POST /v2/auth/agent/session (scope credentials.verify)
+ AIR-->>A: Agent JWT (15 minutes)
+ M-->>A: Single-use nonce and accepted programId
+ A->>CR: POST /v2/credentials/verify-by-agent
+ CR-->>A: Compliant and SD-JWT presentation
+ A->>M: Presentation
+ M->>M: Verify issuer signature, disclosures, nonce, revocation
+ M-->>A: Member price
+
+ Note over A,M: Checkout (only if commerce.checkout was granted)
+ A->>AIR: POST /v2/auth/agent/checkout-session
+ AIR-->>A: Checkout JWT (aud is the merchant)
+ A->>M: Checkout JWT
+ M->>M: Verify the token, including aud
+ M->>U: Merchant's own order and payment approval
+```
+
+### 1. Obtain approval and bind the agent once
+
+Your app shows the user which agent they are connecting and what each scope allows. After the user approves, your backend binds the agent using the user's AIR Kit session token and a partner-signed JWT. AIR returns `agentApiKey` once.
+
+Binding requires both tokens. You cannot bind an agent to a user who is not signed in, and a stolen user token cannot be used to bind an agent without your partner key. See [User consent](/agent-builders/user-consent).
+
+### 2. Open a scoped session for each operation
+
+Your backend exchanges the agent key for an agent JWT. The JWT expires after 15 minutes and has no refresh token. Request only the scope the operation requires. A request for a scope outside the bound set fails with `403 AGENT_SCOPE_DENIED`.
+
+### 3. Verify eligibility
+
+The merchant tells your agent which verification program it accepts and supplies a single-use nonce. Your backend runs that program against the user's credentials. A `Compliant` result includes an SD-JWT presentation bound to the merchant's nonce. See [Presenting proofs](/agent-builders/presenting-proofs).
+
+### 4. Deliver the presentation to the merchant
+
+The merchant verifies the presentation independently: the issuer signature against its accepted issuers, the disclosed claims, the key-binding JWT with its nonce, and revocation. It then returns the price or benefit for which the user qualifies. See [Checking proofs](/merchants/checking-proofs) for the merchant's side of this exchange.
+
+### 5. Hand off to checkout
+
+If the user approved `commerce.checkout`, your agent can mint a checkout token for a supported merchant. The token's audience (`aud`) is that merchant, and the token contains the user's AIR Account address. The AIR API and the Credential API reject it, so a leaked checkout token cannot be used to read or verify credentials.
+
+The checkout token identifies the user. It does not authorize an order or payment. Ordering and payment follow the merchant's own approval and payment flow. See [Payments overview](/agent-builders/payments/overview).
+
+## What each token is for
+
+| Token | Lifetime | Accepted by |
+| --- | --- | --- |
+| `agentApiKey` (`air_ag_…`) | Until rotated or revoked | AIR API, to create sessions and checkout tokens |
+| Agent JWT | 15 minutes, no refresh | Credential API, to list and verify credentials |
+| Checkout JWT | Short-lived, no refresh | Only the merchant named in `aud` |
+
+For headers, scopes, and the full key lifecycle, see [Keys, scopes and tokens](/architecture/keys-scopes-tokens) and [Buy flow](/architecture/buy-flow).
+
+## Results that require careful handling
+
+| Result | Meaning | What your agent should do |
+| --- | --- | --- |
+| `status: "NotFound"` | The user has no matching credential. | Return the standard price, or direct the user to the issuer. |
+| `status: "Non-Compliant"` | A credential exists, but it does not satisfy the verification conditions. | Return the standard price. |
+| `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Credential storage could not be read. | Retry the operation. Do not interpret a storage error as an eligibility failure. |
+| `401` on the Credential API | The agent JWT has expired or is invalid. | Open a new session. |
+
+## Next steps
+
+<CardGroup cols={2}>
+ <Card title="User consent" icon="user-check" href="/agent-builders/user-consent">
+ Get the user's approval before you bind an agent, and explain what each scope allows.
+ </Card>
+ <Card title="Spending limits" icon="gauge" href="/agent-builders/spending-limits">
+ Understand which controls bound a purchase today and which are not yet available.
+ </Card>
+ <Card title="Presenting proofs" icon="id-card" href="/agent-builders/presenting-proofs">
+ Run a merchant's verification program and handle each result.
+ </Card>
+ <Card title="Keys, scopes and tokens" icon="key" href="/architecture/keys-scopes-tokens">
+ Explore each key and token, including its lifetime, audience, and authorization boundaries.
+ </Card>
+</CardGroup>

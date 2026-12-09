@@ -1,0 +1,56 @@
+---
+title: "All examples"
+description: "Browse end-to-end examples of agents and merchants using Intent Network and AIR, with the audience and status of each."
+keywords: ["examples", "demos", "sample apps", "agentic commerce", "member price", "public request"]
+---
+
+Each example follows one scenario from start to finish. Every example page uses the same sections: **What it shows**, **Diagram**, **Run it**, **Code walkthrough**, and **Repository**.
+
+Each card identifies the intended audience and the current status of the example:
+
+- **Audience**: agent builder, merchant, or both.
+- **Status**: **Demo recorded** means the flow has been shown in a demo and the write-up is in progress. **Not live** means the example depends on network features that are not live yet. **Coming soon** means the page is a placeholder.
+
+
+## Retail
+
+<CardGroup cols={2}>
+ <Card title="Member-price coffee" icon="mug-hot" href="/examples/retail/member-price-coffee">
+ An agent presents the user's gold membership proof, receives the member price, and pays within the limit the user approved.
+
+ **Audience:** both · **Status:** Demo recorded
+ </Card>
+ <Card title="Earn loyalty on a purchase" icon="gift" href="/examples/retail/earn-loyalty-on-a-purchase">
+ The user earns loyalty rewards after an agent completes a purchase on their behalf.
+
+ **Audience:** agent builder · **Status:** Coming soon
+ </Card>
+</CardGroup>
+
+## Travel
+
+<CardGroup cols={2}>
+ <Card title="Hotel booking via intent" icon="hotel" href="/examples/travel/hotel-booking-via-intent">
+ An agent publishes a public request for three nights in Tokyo, and hotel agents respond with sealed offers.
+
+ **Audience:** both · **Status:** Not live
+ </Card>
+</CardGroup>
+
+## Finance
+
+<CardGroup cols={2}>
+ <Card title="Loan quotes from licensed lenders" icon="building-columns" href="/examples/finance/loan-quotes">
+ A borrower's agent publishes one request backed by reusable credentials, and only lenders that prove they are licensed can respond.
+
+ **Audience:** both · **Status:** Not live
+ </Card>
+</CardGroup>
+
+## Launch examples
+
+Launch example walkthroughs will be added when those scenarios are published.
+
+## Before you run an example
+
+Most examples call the AIR Agent APIs. To follow the code, you need a Partner ID, a user sign-in through AIR, and agent keys enabled for your partner account. Start with the [Agent builder quickstart](/quickstarts/agent-builder) or the [Merchant quickstart](/quickstarts/merchant).

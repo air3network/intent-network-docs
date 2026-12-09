@@ -1,0 +1,104 @@
+---
+title: "Threat model"
+description: "Review the threats an agent purchase faces, how the current Agent APIs mitigate each one, the residual risk and its owner, and the threats Intent Network is designed to address."
+keywords: ["threat model", "security", "leaked key", "replay", "scope escalation", "checkout token", "consent", "overspending", "error handling"]
+---
+
+In an agent purchase, the parties have no prior relationship. The merchant cannot see the user behind the agent, the agent cannot confirm who operates the merchant, and neither side can readily demonstrate its standing to the other.
+
+This page lists the threats that follow from this, the mitigations available in the current Agent APIs, and the residual risk that remains with agent builders and merchants.
+
+## Threats and mitigations today
+
+| Threat | Mitigation | Residual risk and owner |
+| --- | --- | --- |
+| Leaked `agentApiKey` | Backend-only storage. Rotate to invalidate, revoke to disable. Scopes limit what a leaked key can request. | The key stays valid until it is rotated. The partner must detect the leak. |
+| Leaked agent JWT | 15-minute lifetime, no refresh, narrow per-operation scope | Usable until expiry |
+| Replayed presentation | Merchant-generated single-use nonce, plus the KB-JWT `iat` window | Addressed only if the merchant consumes its nonce. The merchant owns that check. |
+| Scope escalation | Session scopes must be a subset of the bound key (`403 AGENT_SCOPE_DENIED`). Scopes are fixed at bind. | — |
+| Checkout token misuse | `aud` = merchant. Rejected by AIR services. | The merchant must verify `aud` and expiry. |
+| Binding without consent | Bind requires the user's live session token and a partner JWT | The partner owns the consent screen |
+| One user holding many keys to bypass quotas | Per-user key limit | Merchants should rate-limit per user, not per key |
+| Overspending | Not enforced by AIR | The payment integration must enforce caps wherever money moves |
+| Status spoofing | Independent verification of the SD-JWT | Merchants that rely on `status` alone accept the agent backend's unsigned report |
+
+## Security properties
+
+| Property | Mechanism |
+| --- | --- |
+| **Agent authentication** | API key, or ECDSA P-256 signature over a timestamped message |
+| **User authorization** | Bind requires the user's AIR session and partner attestation. Scopes are fixed at bind. |
+| **Least privilege** | Per-session scope subsets, 15-minute tokens |
+| **Verifiable eligibility** | Issuer-signed SD-JWT with holder binding to the merchant's nonce |
+| **Audience isolation** | Checkout JWTs usable only at the named merchant |
+| **Revocability** | Rotate (invalidates issued agent JWTs) and revoke (stops new sessions) |
+
+### Not provided today
+
+- Per-merchant, per-claim, or per-action grants. Scopes are coarse.
+- Spending limits or payment authority.
+- A signed verification result for third parties, other than the SD-JWT itself.
+
+The current Agent APIs hold no payment authority to delegate, so a compromised identity binding does not by itself grant the ability to move money. That property depends on your payment integration enforcing its own limits.
+
+## Errors that matter for security
+
+Misinterpreting an error becomes a security defect when it turns an outage into a denial, or an expired token into a silent retry with stale data.
+
+| Response | Meaning | Correct handling |
+| --- | --- | --- |
+| `200` `status: "NotFound"` | The user has no matching credential | Offer issuance or the standard price. Verification does not issue a credential. |
+| `200` `status: "Non-Compliant"` | A credential was found, but the conditions were not met | Standard price |
+| `502 CREDENTIAL_STORAGE_UNAVAILABLE` | Storage could not be read | Retry. Do **not** treat it as "not eligible". |
+| `403 AGENT_KEYS_DISABLED` | Agent keys are not enabled for the partner | Contact the AIR team |
+| `403 AGENT_SCOPE_DENIED` | The session requested a scope outside the bound key | Request a subset, or obtain approval and bind a new key |
+| `401` on the Credential API | The agent JWT is expired or invalid | Create a new session |
+| `409 CONFLICT_REQUEST` | The user has reached the agent key limit | Revoke an unused key before binding |
+
+See [Errors](/reference/errors) for every code.
+
+## Security checklist
+
+<AccordionGroup>
+ <Accordion title="For agent builders">
+ - Keep `agentApiKey`, the partner login key, and `x-partner-jwt` on your backend.
+ - Request only the scopes the agent's task requires. Narrow them further per session.
+ - Create a session per operation. Don't cache agent JWTs beyond their 15-minute lifetime.
+ - Rotate a key if it may have leaked. When the user disconnects the agent, rotate and then revoke the key so that sessions already issued end too.
+ - Send checkout JWTs only to the merchant named in their `aud`.
+ - Show the agent's nickname and each scope on your consent screen, and keep a record of the approval.
+ </Accordion>
+ <Accordion title="For merchants">
+ - Generate your own single-use nonce, and consume it after one presentation.
+ - Verify the SD-JWT yourself instead of relying on a reported `status`.
+ - Maintain an issuer allowlist, and check `vct`, `exp`, and revocation.
+ - Verify the checkout JWT's signature, `aud`, and expiry.
+ - Rate-limit per user, not per agent key.
+ - Enforce spending caps in your payment flow.
+ </Accordion>
+</AccordionGroup>
+
+## Threats the network is designed to address
+
+<Info>
+ These mitigations depend on network components that are not live. They describe the intended design, not current behavior. See [Availability](/overview/availability).
+</Info>
+
+The mitigations below reduce the listed risks. Credentials inform a merchant's eligibility and risk decisions. They do not prevent chargebacks, guarantee available funds, or guarantee that a merchant performs on an offer.
+
+| Threat | Planned network mitigation |
+| --- | --- |
+| A bot collecting prices with no user behind it | Offers are sealed, so prices are not published on the board. Agent binding links an agent to a consenting user. |
+| Chargebacks borne by the merchant | Proofs such as a clean payment record can inform the merchant's risk decision. The buyer pays in the merchant's own checkout. |
+| A lookalike merchant | Merchant credentials show that a verified business operates the listing |
+| Private details leaking into a public request | The buyer reviews each request before it is published, and the network checks the request for private information. |
+| The board reading or leaking offers | Each offer is encrypted for the buyer's agent. The board relays offers without reading them. |
+| Paid placement in front of the buyer | The network does not rank offers. The buyer's agent evaluates offers against the principal's budget and rules. |
+| An offer the merchant does not honor | Sealed offers are designed to be binding and built from the merchant's own checkout. |
+| Offer acceptance moving money unexpectedly | Accepting an offer does not initiate payment. Payment requires the principal's separate authorization. |
+
+## Next steps
+
+- [Privacy and data flows](/architecture/privacy-and-data-flows): See what each party can access.
+- [Trust model](/concepts/trust-model): Review how proofs, agent identity, and permissions differ.
+- [Security checklist](https://docs.air3.com/technicals/architecture/security-checklist) on the AIR docs.

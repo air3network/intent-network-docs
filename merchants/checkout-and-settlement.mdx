@@ -1,0 +1,106 @@
+---
+title: "Checkout and settlement"
+description: "Accept the checkout token a buyer's agent presents, verify its signature, audience, expiry, and target, and complete the order through your own approval and payment flow."
+keywords: ["checkout", "checkout JWT", "aud", "commerce.checkout", "abstract account address", "settlement", "payment"]
+---
+
+When a customer has approved the `commerce.checkout` scope for their agent, the agent can present a checkout token to your backend. The token identifies the customer. It is not a payment authorization, and it does not place an order.
+
+You remain responsible for the order, the customer's approval, and payment. These run through your own checkout and your payment partners.
+
+## What the checkout token is
+
+The agent mints the token through the AIR API with [Create a checkout session](https://docs.air3.com/api-reference/agents/create-checkout-session). The agent's key must include the `commerce.checkout` scope, which the customer approved when connecting the agent.
+
+```bash
+curl -X POST "$AIR_API/v2/auth/agent/checkout-session" \
+ -H "Content-Type: application/json" \
+ -H "x-partner-id: $PARTNER_ID" \
+ -H "x-agent-api-key: $AGENT_API_KEY" \
+ -d '{ "scope": "<your checkout target>" }'
+```
+
+```json
+{
+ "accessToken": "<checkout JWT>",
+ "user": { "id": "018f9a2b-…", "abstractAccountAddress": "0x…" }
+}
+```
+
+The `scope` field in the request identifies a merchant checkout target. It is distinct from an agent permission scope. Checkout targets are enabled per merchant during the Beta. How to request a checkout target is not published yet.
+
+The agent sends you the `accessToken` value. That JWT has the following properties:
+
+| Property | Value |
+| --- | --- |
+| Type | `type=agent` |
+| `scope` | The checkout target the agent requested |
+| `aud` | The merchant mapped to that target, which is your merchant |
+| Identity | The customer's AIR Account (abstract account) address |
+| Lifetime | Short-lived, with no refresh token |
+
+AIR and the Credential API reject the token because of its audience. A leaked checkout token cannot be used to read or verify the customer's credentials.
+
+## Verify the token
+
+Verify the token before you rely on it. Check the following:
+
+1. **The signature**, against AIR's signing keys.
+2. **`aud`** identifies your merchant. This check confirms that the token was issued for you and not for another merchant.
+3. **Expiry.** Reject expired tokens and ask the agent for a new one.
+4. **`scope`** is your checkout target.
+
+```ts
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+// Get the JWKS URL and issuer for checkout tokens from the AIR team.
+const jwks = createRemoteJWKSet(new URL(process.env.AIR_CHECKOUT_JWKS_URL!));
+
+export async function verifyCheckoutToken(token: string) {
+ const { payload } = await jwtVerify(token, jwks, {
+ audience: process.env.MERCHANT_AUDIENCE!, // your merchant, as it appears in aud
+ });
+ if (payload.scope !== process.env.CHECKOUT_TARGET) {
+ throw new Error("Unexpected checkout target");
+ }
+ return payload; // carries the customer's AIR Account address
+}
+```
+
+`jwtVerify` checks the signature, `aud`, and `exp`.
+
+## Complete the order and payment approval
+
+The checkout token identifies the customer. It is not wallet delegation, and it is not a spending mandate. The current AIR Agent APIs hold no payment authority to delegate, so a compromised identity binding cannot be used to move money.
+
+<Steps>
+ <Step title="Match the order to the offer">
+ Use the offer you returned after [checking the customer's proof](/merchants/checking-proofs). Confirm the price and terms against your live checkout before you take payment.
+ </Step>
+ <Step title="Obtain the customer's approval">
+ Run your own order approval with the customer. Ordering and payment follow your approval and payment flow.
+ </Step>
+ <Step title="Take payment through your payment flow">
+ Payment and its limits remain with your checkout and your payment partners. AIR does not enforce spending limits, so enforce them at the point where payment is authorized. See [Payments overview](/agent-builders/payments/overview).
+ </Step>
+</Steps>
+
+A verified claim, such as a Gold tier, does not authorize a purchase, and a checkout token is not a payment. Treat these as three separate decisions: whether the customer qualifies, who the customer is, and whether this payment is authorized.
+
+## Settlement on Intent Network
+
+<Info>
+ Network settlement is not live. See [Availability](/overview/availability).
+</Info>
+
+In the planned Intent Network flow, each offer is built from your own checkout. The customer accepts one specific offer, the request closes, and the customer pays through your checkout.
+
+Offer acceptance does not initiate payment, and no payment takes place before the customer has accepted a specific offer. Under the planned fee model, the deal fee applies only when a transaction settles. See [Fees](/merchants/fees).
+
+You are the merchant of record. Payment, refunds, returns, and disputes run through your existing checkout and payment provider.
+
+## Next steps
+
+- [Answering intents](/merchants/answering-intents)
+- [Fees](/merchants/fees)
+- [Keys, scopes and tokens](/architecture/keys-scopes-tokens)

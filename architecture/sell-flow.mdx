@@ -1,0 +1,154 @@
+---
+title: "Sell flow"
+description: "Follow a purchase from the merchant's side: issue a challenge, verify the presentation, return an offer, verify the checkout token, and see where the planned network steps fit."
+keywords: ["sell flow", "merchant", "nonce", "SD-JWT", "KB-JWT", "checkout JWT", "aud", "sealed offer", "merchant's agent"]
+---
+
+This page follows a purchase from the merchant's perspective. The first part documents what a merchant does today when a buyer's agent presents an AIR proof and a checkout token.
+
+The second part describes the planned Intent Network flow, in which the merchant's agent responds to public requests with sealed offers. That flow is not live.
+
+## What the merchant receives and what it calls
+
+In the current flow, the merchant does not call the Agent APIs. The buyer's agent backend calls them and hands the merchant two artifacts: an SD-JWT presentation and, if the user granted `commerce.checkout`, a checkout JWT.
+
+The hosts below are the ones the buyer's agent backend uses.
+
+| Environment | AIR API (keys, sessions, checkout) | Credential API (list, verify) |
+| --- | --- | --- |
+| Sandbox | `https://air.api.sandbox.air3.com` | `https://credential-testnet.api.sandbox.air3.com` |
+| Production | `https://air.api.air3.com` | `https://credential-mainnet.api.air3.com` |
+
+The headers on those calls show what happened upstream of the merchant.
+
+| Header | Sent by | What it establishes |
+| --- | --- | --- |
+| `x-partner-id`, `x-partner-access-token`, `x-partner-jwt` | The buyer's agent backend, to the AIR API | The user was signed in, and the partner backend made the request, when the agent was bound |
+| `x-agent-api-key` | The buyer's agent backend, to the AIR API | The agent authenticated before it minted a session or checkout token |
+| `Authorization: Bearer <agent JWT>` | The buyer's agent backend, to the Credential API | The verification ran under a 15-minute, scoped session |
+
+None of these secrets should reach the merchant. If a buyer's agent sends you an `agentApiKey`, an agent JWT, or a partner JWT, treat the integration as misconfigured.
+
+## Current flow: member price to checkout
+
+The diagram shows two exchanges. In the first, the merchant issues a challenge, verifies the presentation it receives, and returns a price. In the second, the merchant verifies a checkout JWT that identifies the user, then runs its own order and payment approval. The presentation supports an eligibility decision, and the checkout JWT identifies the user. Neither one authorizes payment.
+
+```mermaid
+sequenceDiagram
+ autonumber
+ participant P as Buyer's agent backend
+ participant CR as Credential API
+ participant AIR as AIR API
+ participant M as Merchant backend
+ actor U as User
+
+ P->>M: Request a member price
+ M-->>P: One-time nonce + accepted programId
+ P->>CR: verify-by-agent {programId, nonce}
+ CR-->>P: SD-JWT presentation (with KB-JWT)
+ P->>M: Compact SD-JWT
+ M->>M: Verify issuer, disclosures, vct, exp
+ M->>M: Verify KB-JWT: nonce, aud, iat, sd_hash
+ M->>M: Check revocation, consume the nonce
+ M-->>P: Member price, or standard price
+
+ P->>AIR: checkout-session {scope: checkout target}
+ AIR-->>P: Checkout JWT (aud = merchant)
+ P->>M: Checkout JWT
+ M->>M: Verify signature, aud, expiry
+ M->>U: Merchant's own order and payment approval
+```
+
+<Steps>
+ <Step title="Issue a challenge">
+ When a buyer's agent requests a member price, return a single-use `nonce` and the `programId` you accept. Store the nonce with an expiry. Because you generate the nonce, the presentation is bound to your challenge and the agent cannot replay an earlier presentation.
+ </Step>
+ <Step title="Select a trust model">
+ | Model | You receive | You verify | You must trust |
+ | --- | --- | --- | --- |
+ | **Independent verification** (recommended) | The compact SD-JWT | Issuer signature against your issuer allowlist, disclosures, `vct`, `exp`, KB-JWT (`nonce` = your challenge, `aud` = `programId`, `iat`, `sd_hash`), revocation | The issuer, your verification implementation, and the applicable key and revocation information |
+ | **Backend attestation** | `status` from the agent backend | Nothing cryptographic | The agent backend's report. `status` is not signed. |
+
+ The two models provide different levels of assurance. An unsigned `status` value is not cryptographic evidence.
+ </Step>
+ <Step title="Verify the presentation">
+ Run the same checks as any SD-JWT verifier:
+
+ - The issuer signature, against the issuers you accept.
+ - The disclosures match the digests in the issuer JWT and include the claims your program requires.
+ - `vct` and `exp`.
+ - The KB-JWT: `nonce` equals your challenge, `aud` equals the `programId`, `iat` is recent, and `sd_hash` matches the presentation.
+ - Revocation status.
+
+ Then mark the nonce as used. See [Checking proofs](/merchants/checking-proofs) and [Checking a presentation](https://docs.air3.com/technicals/architecture/how-credential-verification-works/backend-checks) on the AIR docs.
+ </Step>
+ <Step title="Return the offer">
+ Apply your own offer rules and return the price or benefit the customer qualifies for, with its terms. A verified tier supports a pricing decision. It does not authorize an order or a payment.
+ </Step>
+ <Step title="Verify the checkout token">
+ If the agent proceeds to checkout, it sends a checkout JWT. Verify its signature and expiry, and confirm that `aud` identifies you. The token carries the user's AIR Account (abstract account) address, which identifies the user to you.
+
+ AIR and the Credential API reject checkout JWTs, so a leaked token cannot be used to read or verify credentials. It can still be presented to you, so you are responsible for the `aud` and expiry checks.
+ </Step>
+ <Step title="Run your own order and payment approval">
+ The checkout token identifies the user. It does not authorize payment. Ordering, payment approval, and any spending caps remain in your checkout and payment flow. See [Checkout and settlement](/merchants/checkout-and-settlement).
+ </Step>
+</Steps>
+
+### Handle verification results
+
+| What you see | Meaning | What you do |
+| --- | --- | --- |
+| `status: "NotFound"` reported | The user has no matching credential | Offer the standard price, or direct the customer to issuance |
+| `status: "Non-Compliant"` reported | A credential was found, but the conditions were not met | Offer the standard price |
+| Agent reports `502 CREDENTIAL_STORAGE_UNAVAILABLE` | AIR storage could not be read | Let the agent retry. It does not mean "not eligible". |
+| KB-JWT `nonce` doesn't match, or the nonce is already used | Replay or a stale presentation | Reject, and issue a new challenge |
+| Checkout JWT `aud` isn't you | The token was minted for another merchant | Reject |
+
+Rate-limit per user, not per agent key. One user can hold several agent keys.
+
+## Planned flow: responding to requests on Intent Network
+
+<Info>
+ The public board and sealed offers are not live. No endpoints exist for them yet, so this section describes the planned flow without request examples. See [Availability](/overview/availability).
+</Info>
+
+In the planned network flow, the merchant's agent interacts only with the public board and the merchant's own systems. The merchant decides which requests the agent monitors, how offers are priced, and whether each offer is reviewed before submission. Offer acceptance closes the request. Payment takes place separately in the merchant's checkout.
+
+```mermaid
+sequenceDiagram
+ autonumber
+ participant M as Merchant
+ participant MA as Merchant's agent
+ participant MS as Merchant's own systems
+ participant B as Public board
+ participant BA as Buyer's agent
+
+ M->>MA: Define which requests the agent monitors
+ MA->>B: Discover open requests
+ MA->>MA: Skip requests the merchant cannot fulfill
+ MA->>MS: Price from the catalog, build from the checkout
+ opt The merchant reviews offers
+  MA->>M: Offer to review
+  M->>MA: Approve
+ end
+ MA->>B: Submit sealed offer, encrypted for the buyer's agent
+ B-->>BA: Relay the offer without reading it
+ Note over BA: Buyer's agent evaluates offers and sends the buyer a link
+ BA->>B: The buyer accepted one offer
+ Note over B: The request closes
+ Note over MS: The buyer pays in the merchant's checkout
+```
+
+1. **Define what to monitor.** The merchant defines which requests its agent monitors, such as skincare products delivered to Singapore.
+2. **Discover requests.** The merchant's agent discovers open requests on the board and skips those the merchant cannot fulfill.
+3. **Build the offer.** The agent prices the offer from the merchant's catalog and builds it from the merchant's checkout.
+4. **Review or submit.** The merchant can review each offer before submission, or configure rules that allow the agent to submit offers automatically. Each offer is sealed: it is encrypted for the buyer's agent, so the board and other merchants see only the number of offers. See [Sealed offers](/concepts/sealed-offers).
+5. **Complete the sale.** When the buyer accepts the offer, the request closes. Acceptance does not initiate payment. The buyer pays in the merchant's checkout. See [Fees](/merchants/fees) for the planned merchant fee.
+
+## Next steps
+
+- [Payment and agent protocols](/architecture/payment-and-agent-protocols): See which protocols cover checkout and payment.
+- [Verifying buyer agents](/merchants/verifying-buyer-agents): Define verification requirements and select a trust model.
+- [Merchant quickstart](/quickstarts/merchant): Build the current merchant flow step by step.
+- [Answering intents](/merchants/answering-intents): Learn how a merchant's agent responds to requests.

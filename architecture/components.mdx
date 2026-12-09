@@ -1,0 +1,71 @@
+---
+title: "Components"
+description: "Review the building blocks of Intent Network, the AIR products that support them, and which capabilities are available today."
+keywords: ["components", "building blocks", "AIR Identity", "AIR Money", "AIR Agent", "AIR Kit", "Agent Verify", "Agent Buy"]
+---
+
+Intent Network consists of six building blocks, each with a distinct responsibility. Four AIR products support them by providing identity, credential, and agent permission infrastructure.
+
+This page describes both layers and identifies which capabilities are available today and which are planned.
+
+## Network building blocks
+
+| Building block | Responsibility | Who it serves | Status |
+| --- | --- | --- | --- |
+| **Buyer's agent** | Prepares a request from the principal's expressed intent, applies the principal's rules, evaluates the offers it receives, and presents them for the principal's decision. The principal is the user the agent represents. | Buyers | You build it. Agent identity and credential verification are live through the Agent APIs. |
+| **Proofs** | Evidence derived from AIR Identity credentials. A buyer can present a fact, such as income, credit, or a membership tier, without disclosing their name. A merchant can show that it is a verified business. | Buyers and merchants | Customer proofs are live. Merchant credentials are not live. |
+| **Public board** | Makes open requests discoverable to anyone and relays sealed offers, which only the buyer's agent can read. | All participants | Not live |
+| **Merchant's agent** | Deployed by the merchant to discover relevant requests, evaluate available evidence against the merchant's eligibility and payment requirements, and respond with a ready-to-pay checkout from the merchant's own system. | Merchants | Not live |
+| **Distribution partner** | The application that hosts the buyer's agent when the agent is not independent, such as a travel app, a super app, or a card program. Under the planned fee model, it receives a share of the fee on each settled deal it routes to the network. | Partners | Not live |
+| **Shared rewards** | Under the planned fee model, a network deal fee applies only when a transaction settles. The fee is shared with the distribution partner that routed the deal and with the buyer as rewards. | Buyers and partners | Not live |
+
+See [Overview](/architecture/overview) for how these building blocks connect, and [Who it's for](/overview/who-its-for) for each participant's perspective.
+
+## Supporting AIR products
+
+Each trust decision in a transaction relies on a credential: the user behind the agent, the membership tier, or the merchant's business registration. AIR provides the infrastructure to issue, hold, and verify those credentials.
+
+| AIR product | What it provides to the network | Trust question it addresses |
+| --- | --- | --- |
+| **AIR Identity** | Reusable, issuer-signed credentials with selective disclosure: identity, KYC, income, credit, loyalty status, memberships, and business registrations. | Does this customer meet the merchant's rules for a better price? Is this merchant the business it claims to be? |
+| **AIR Agent: Agent Verify** | An agent bound to a verified user, with that user's approval. | Is a consenting user behind this agent? |
+| **AIR Agent: Agent Buy** | The purchase journey for an agent: discover, verify, offer, pay, earn. With AIR Money, it is designed to provide the budget an agent can spend under the principal's rules. | Is there a payment capability behind this request? |
+| **AIR Kit** | The SDK your application embeds, or a hosted page, for sign-in, consent, and credential flows under your own brand. | Supplies the user session that agent binding requires. |
+
+Intent Network is designed to address one further question: whether the merchant stands behind its offer. A sealed offer is designed to be binding and built from the merchant's own checkout. Sealed offers are not live.
+
+A credential informs a merchant's eligibility and risk decisions. It does not guarantee available funds or the performance of an offer.
+
+For product status and timing, see [Availability](/overview/availability). For product details, see the [AIR docs](https://docs.air3.com/products/identity/what-is-air-identity).
+
+## Capabilities available today
+
+AIR Agent is currently available through the **Agent APIs**, which span two hosts:
+
+| Service | Responsibility | Endpoints |
+| --- | --- | --- |
+| **AIR API** | Binds agent keys, manages their lifecycle, and mints agent sessions and checkout tokens | `/v2/auth/agent/keys/partner`, `/v2/auth/agent/session`, `/v2/auth/agent/checkout-session` |
+| **Credential API** | Lists the user's credentials and runs verification programs | `/v2/credentials`, `/v2/credentials/verify-by-agent` |
+
+Hosts and headers for each environment are listed in [Buy flow](/architecture/buy-flow#hosts-and-headers). Every endpoint is documented in the [Agent APIs reference](https://docs.air3.com/api-reference/agents/introduction).
+
+<Warning>
+ The Agent APIs delegate **identity** only. An agent binding does not grant wallet signing (`wallet.sign`), a spending mandate, or access to the user's assets. The public board, sealed offers, and merchant credentials are not part of the current APIs.
+</Warning>
+
+## How the layers build on each other
+
+Each layer depends on the layers before it.
+
+| Step | What it establishes | Built on | Status |
+| --- | --- | --- | --- |
+| 1 | Who the user is: identity and KYC, plus income and credit with supported issuers | AIR Identity | Live |
+| 2 | What the user holds: loyalty status, memberships, and business registrations | AIR Identity | Live |
+| 3 | Who acts and pays for the user: an agent bound to a verified user, with a budget it can spend | Agent Verify, Agent Buy, AIR Money | Agent binding is live. The spendable budget is not live. |
+| 4 | What the user wants: discovery to checkout, agent to agent | Intent Network | Not live |
+
+## Next steps
+
+- [Keys, scopes and tokens](/architecture/keys-scopes-tokens): Understand the identity primitives and their authorization boundaries.
+- [Credential standards](/architecture/credential-standards): Review the open standards behind AIR credentials and tokens.
+- [Requests and boards](/concepts/requests-and-boards): Learn how requests are published and discovered.

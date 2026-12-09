@@ -1,0 +1,88 @@
+---
+title: "Get started"
+description: "Define who your agent represents, choose a consent and key model, and prepare the partner account, keys, and hosts required to call the Agent APIs."
+keywords: ["get started", "agent builders", "Partner ID", "AGENT_KEYS_DISABLED", "sandbox", "Agent APIs", "base URL"]
+---
+
+Before you write code, define what your agent is and which user it represents. Then prepare the partner account, keys, and hosts that the Agent APIs require.
+
+## 1. Define your agent
+
+Describe the actual deployment, not only the product name.
+
+| Deployment | What to establish |
+| --- | --- |
+| **Personal assistant** | Which user it represents, which service operates it, and where that user approves identity access. |
+| **Agent embedded in another app**, such as a chatbot | Whether it acts for the app operator or for each customer, who controls its backend, and how each customer's access is kept separate. |
+| **User-operated agent**, such as a self-hosted runtime | Who controls the runtime and keys, which AIR Account gives consent, and where access can be reviewed or withdrawn. |
+
+The operator of an agent and the user it represents can be different people or organizations. Record both, and identify the agent key or instance that receives access.
+
+## 2. Map one journey
+
+Select one concrete purchase and answer the following questions:
+
+- **User and task:** Who is represented, and what are they asking the agent to do?
+- **Consent:** Who approves access, which agent receives it, and how is it withdrawn?
+- **Receiving merchant:** Which merchant receives the agent's request?
+- **Evidence:** Does the merchant require a membership tier, loyalty status, or another claim? Which issuers does the merchant accept?
+- **Verification:** Does your backend run the merchant's verification program, or does the merchant verify the presentation independently?
+- **Failure:** What happens if the proof is missing, expired, or insufficient?
+
+A preference stated in conversation is context, not an issuer-verified fact. If the journey depends on a credential the user does not hold, the issuer needs an [issuance flow](https://docs.air3.com/products/identity/issuing-credentials). Verification does not create a missing credential.
+
+## 3. Choose how the user approves the agent
+
+| Journey | How it works | Status |
+| --- | --- | --- |
+| **Through the AIR Agent Console** | The user signs in and approves your agent in the [AIR Agent Console](https://agents.air3.com). | Available now. To request that approval from your own client, follow the console's [client integration guide](https://agents.air3.com/docs). |
+| **Inside your app** | Your app presents the consent screen, and your backend binds the agent. | Ask the AIR team to enable it for your partner account. |
+
+The bind request has no approval screen of its own. If you bind the agent inside your app, you are responsible for obtaining consent. See [User consent](/agent-builders/user-consent).
+
+## 4. Choose who holds the agent key
+
+| Model | Suitable for |
+| --- | --- |
+| **API key** returned at bind | A partner-operated agent backend that stores the key. |
+| **Agent-held P-256 key pair** | An agent that manages its own keys. You bind its public key, and it signs a message to open each session. |
+
+Both models require the user's consent. See [Keys, scopes and tokens](/architecture/keys-scopes-tokens).
+
+## 5. Prepare your account
+
+To bind agents inside your app, you need:
+
+- A **Partner ID** and a **partner login key** with a published JWKS endpoint. See [SDK authentication](https://docs.air3.com/get-started/authentication/sdk-auth).
+- **AIR Kit** integrated into your frontend, with users signing in through [`login`](https://docs.air3.com/get-started/authentication/login).
+- A **consent screen** that identifies the agent and each scope it requests.
+- **Agent keys enabled** for your partner account.
+
+<Warning>
+ If agent keys are not enabled for your partner account, AIR API calls return `403 AGENT_KEYS_DISABLED`. Contact the AIR team to enable them and confirm which environment you can use.
+</Warning>
+
+## 6. Use the right hosts
+
+The Agent APIs span two hosts. Use the pair that belongs to the same environment.
+
+| Environment | `AIR_API` (keys, session, checkout) | `CREDENTIAL_API` (list, verify) |
+| --- | --- | --- |
+| Sandbox | `https://air.api.sandbox.air3.com` | `https://credential-testnet.api.sandbox.air3.com` |
+| Production | `https://air.api.air3.com` | `https://credential-mainnet.api.air3.com` |
+
+Keep `agentApiKey`, your partner login key, and `x-partner-jwt` on your backend. Never send them to a browser.
+
+## Next steps
+
+<CardGroup cols={2}>
+ <Card title="Agent builder quickstart" icon="rocket" href="/quickstarts/agent-builder">
+ Bind an agent, create a session, verify a credential, and mint a checkout token.
+ </Card>
+ <Card title="How it works" icon="diagram-project" href="/agent-builders/how-it-works">
+ See how the API calls fit into a single purchase journey.
+ </Card>
+ <Card title="Agent APIs reference" icon="code" href="https://docs.air3.com/api-reference/agents/introduction">
+ Explore the endpoints, headers, and errors on docs.air3.com.
+ </Card>
+</CardGroup>
