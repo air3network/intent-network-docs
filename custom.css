@@ -1626,3 +1626,56 @@ body #content-area:has(.in-landing) {
   color: var(--muted);
   font: 400 13px/1.5 var(--font);
 }
+
+:is(#content-area, #content, html) .oia .oia-prompt {
+  margin: 16px 0 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+}
+
+:is(#content-area, #content, html) .oia p.oia-lead + .oia-prompt {
+  margin-top: 0;
+}
+
+:is(#content-area, #content, html) .oia .oia-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+:is(#content-area, #content, html) .oia .oia-prompt-label {
+  color: var(--muted);
+  font: 500 13px/1.4 var(--font);
+}
+
+:is(#content-area, #content, html) .oia button.oia-copy {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--ivory);
+  font: 500 13px/1 var(--font);
+  cursor: pointer;
+}
+
+:is(#content-area, #content, html) .oia button.oia-copy:hover {
+  border-color: var(--ivory);
+}
+
+:is(#content-area, #content, html) .oia button.oia-copy:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+:is(#content-area, #content, html) .oia p.oia-prompt-text {
+  margin: 0;
+  color: var(--ivory);
+  font: 400 14px/1.6 var(--font);
+  overflow-wrap: anywhere;
+}

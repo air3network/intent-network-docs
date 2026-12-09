@@ -1,12 +1,14 @@
 // "Open in <agent>" button for the buyer connect steps. It copies a starter
 // prompt and, where the agent's web app accepts a prefilled prompt, opens it
 // with the prompt already in the message box. Muse has no known web address
-// yet, so its button only copies the prompt. Styles live in custom.css under
+// yet, so its button only copies the prompt. "other" has no button at all.
+// The prompt is also shown in full below, with its own copy button, for
+// readers who'd rather paste it themselves. Styles live in custom.css under
 // "Open in agent".
 
 export const OpenInAgent = ({ agent }) => {
   const prompt =
-    "Connect to AIR Agent MCP at https://agents.mcp.air3.com. If it isn't connected, guide me through setup and OAuth. Then use the air-intent skill (not air-spend catalog checkout): ask what I want to buy, show each draft before posting, and never take card details or pay until I approve one specific offer. If intent tools are missing, call intent_access and tell me if I'm waitlisted.";
+    "Join the waitlist to test the program: https://waitlist.intentnetwork.io/?act=1. If it isn't connected, guide me through setup and OAuth. Then use the air-intent skill (not air-spend catalog checkout): ask what I want to buy, show each draft before posting, and never take card details or pay until I approve one specific offer. If intent tools are missing, call intent_access and tell me if I'm waitlisted.";
 
   // Logo marks are single paths on a 24x24 grid, drawn in the button's text
   // colour. OpenAI and Claude: Simple Icons (CC0). Grok: Lobe Icons (MIT).
@@ -28,16 +30,16 @@ export const OpenInAgent = ({ agent }) => {
       logo: "M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815",
     },
     muse: { name: "Muse", url: null, logo: null },
+    other: { name: "your agent", url: null, logo: null, noButton: true },
   };
   const target = agents[agent];
   const [copied, setCopied] = useState(false);
+  const [boxCopied, setBoxCopied] = useState(false);
 
   if (!target) return null;
 
-  const copy = () => {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(prompt);
-    }
+  // Older copy path, for browsers or frames that refuse the Clipboard API.
+  const copyFallback = () => {
     const area = document.createElement("textarea");
     area.value = prompt;
     area.setAttribute("readonly", "");
@@ -45,9 +47,16 @@ export const OpenInAgent = ({ agent }) => {
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    const ok = document.execCommand("copy");
     document.body.removeChild(area);
-    return Promise.resolve();
+    return ok ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+  };
+
+  const copy = () => {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(prompt).catch(copyFallback);
+    }
+    return copyFallback();
   };
 
   const onClick = () => {
@@ -59,6 +68,15 @@ export const OpenInAgent = ({ agent }) => {
       .then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);
+      })
+      .catch(() => {});
+  };
+
+  const onBoxCopy = () => {
+    copy()
+      .then(() => {
+        setBoxCopied(true);
+        setTimeout(() => setBoxCopied(false), 2500);
       })
       .catch(() => {});
   };
@@ -80,18 +98,33 @@ export const OpenInAgent = ({ agent }) => {
   return (
     <div className="oia">
       <p className="oia-lead">
-        Ready to buy? Start a chat with a ready-made prompt. Your agent checks the connection, asks what you want, and shows you each draft before it publishes anything.
+        {target.noButton
+          ? "Ready to buy? Start a new chat with your agent and paste this prompt. Your agent checks the connection, asks what you want, and shows you each draft before it publishes anything."
+          : "Ready to buy? Start a chat with a ready-made prompt. Your agent checks the connection, asks what you want, and shows you each draft before it publishes anything."}
       </p>
-      <button type="button" className="oia-btn" onClick={onClick}>
-        {target.logo ? (
-          <svg className="oia-logo" viewBox="0 0 24 24" fill="currentColor" fillRule={target.rule || "nonzero"} aria-hidden="true" focusable="false">
-            <path d={target.logo} />
-          </svg>
-        ) : null}
-        {label}
-        {target.url ? <span className="oia-arrow" aria-hidden="true">↗</span> : null}
-      </button>
-      <p className="oia-hint" aria-live="polite">{hint}</p>
+      {target.noButton ? null : (
+        <>
+          <button type="button" className="oia-btn" onClick={onClick}>
+            {target.logo ? (
+              <svg className="oia-logo" viewBox="0 0 24 24" fill="currentColor" fillRule={target.rule || "nonzero"} aria-hidden="true" focusable="false">
+                <path d={target.logo} />
+              </svg>
+            ) : null}
+            {label}
+            {target.url ? <span className="oia-arrow" aria-hidden="true">↗</span> : null}
+          </button>
+          <p className="oia-hint" aria-live="polite">{hint}</p>
+        </>
+      )}
+      <div className="oia-prompt">
+        <div className="oia-prompt-head">
+          <span className="oia-prompt-label">{target.noButton ? "Starter prompt" : "Or copy the prompt yourself"}</span>
+          <button type="button" className="oia-copy" onClick={onBoxCopy} aria-live="polite">
+            {boxCopied ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <p className="oia-prompt-text">{prompt}</p>
+      </div>
     </div>
   );
 };
