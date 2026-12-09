@@ -55,16 +55,6 @@
             ]
           },
           {
-            "group": "Set up your agent",
-            "pages": [
-              "buyers/grok-bot",
-              "buyers/muse",
-              "buyers/chatgpt",
-              "buyers/claude",
-              "buyers/other-agents"
-            ]
-          },
-          {
             "group": "AIR Agent MCP",
             "pages": [
               "build-with-agents/air-mcp-server"
@@ -336,6 +326,26 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/buyers/grok-bot",
+      "destination": "/buyers/connect-your-agent#grok-bot"
+    },
+    {
+      "source": "/buyers/muse",
+      "destination": "/buyers/connect-your-agent#muse"
+    },
+    {
+      "source": "/buyers/chatgpt",
+      "destination": "/buyers/connect-your-agent#chatgpt"
+    },
+    {
+      "source": "/buyers/claude",
+      "destination": "/buyers/connect-your-agent#claude"
+    },
+    {
+      "source": "/buyers/other-agents",
+      "destination": "/buyers/connect-your-agent#other-agents"
+    },
     {
       "source": "/build-with-agents/install-docs-mcp",
       "destination": "/build-with-agents/docs-in-your-coding-agent#docs-mcp"

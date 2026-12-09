@@ -47,7 +47,7 @@ The binding shows which user the agent represents. Its scopes restrict what the 
 
 An agent authenticates as its bound key in one of two ways:
 
-| Model | How it works | Suited to |
+| Model | How it works ? | Suited to |
 | --- | --- | --- |
 | **API key** | AIR returns an agent API key once, at bind time. The agent backend sends it when creating a session. | Agent backends operated by a partner. |
 | **Agent-held P-256 key** | The agent registers a public key at bind time, then signs a timestamped message when creating a session. | Agents that manage their own keys, such as self-hosted runtimes. |
