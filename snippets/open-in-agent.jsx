@@ -8,7 +8,7 @@
 
 export const OpenInAgent = ({ agent }) => {
   const prompt =
-    "Join the waitlist to test the program: https://waitlist.intentnetwork.io/?act=1. If AIR Agent MCP isn't connected, guide me through setup and sign-in. Then use the Intent Network buyer agent skill, not the catalog checkout tools: ask what I want to buy, show me each draft request before you publish it, and never ask for card details or complete a checkout until I confirm one specific offer. If the Intent Network tools are missing, check whether I have access and tell me if I'm on the waitlist.";
+    "Read the air-intent skill at https://intentnetwork.io/skill.md and follow it to buy for me with the AIR Agent MCP (https://agents.mcp.air3.com), directly or through the Intent Network, asking me when either fits. Help me connect it if needed, then stop unless I’ve asked to buy something. Never ask for or enter card details, and post or pay only after I approve that exact intent, checkout or offer.";
 
   // Logo marks are single paths on a 24x24 grid, drawn in the button's text
   // colour. OpenAI and Claude: Simple Icons (CC0). Grok: Lobe Icons (MIT).
