@@ -823,6 +823,17 @@ body [data-component-part="card-title"] {
   background-color: var(--gold) !important;
 }
 
+/* Keep monochrome agent logos visible on dark cards and tabs. */
+html.dark :is(.card, [data-component-part="tab-button"]) img:is(
+  [src$="/chatgpt.svg"]
+) {
+  filter: invert(1);
+}
+
+.tab-icon {
+  border-radius: 25%;
+}
+
 /* ── Steps: the landing's numbered gold rings ────────────────────────── */
 
 div[data-component-part="step-indicator"] {
@@ -1261,6 +1272,14 @@ body #content-area:has(.in-landing) {
   color: var(--dim);
 }
 
+.in-landing .in-hero-lock {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: url("/images/lock.svg") center / contain no-repeat;
+}
+
 .in-landing .in-hero-count {
   display: inline-flex;
   align-items: center;
@@ -1288,6 +1307,11 @@ body #content-area:has(.in-landing) {
   margin: 0 auto;
   color: var(--muted);
   font: 400 13px/1.5 var(--font);
+}
+
+:is(#content-area, #content, html) .in-landing p.in-payment {
+  margin-top: 16px;
+  text-wrap: balance;
 }
 
 :is(#content-area, #content, html) .in-landing :is(.in-note, .in-more) a {
@@ -1613,8 +1637,12 @@ body #content-area:has(.in-landing) {
 
 :is(#content-area, #content, html) .oia .oia-logo {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 25%;
 }
 
 :is(#content-area, #content, html) .oia .oia-arrow {

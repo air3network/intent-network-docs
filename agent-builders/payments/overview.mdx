@@ -1,41 +1,35 @@
 ---
 title: "Payments overview"
-description: "Understand how payment fits into the Agent Buy purchase journey and how AIR Agent Pay is designed to carry user-approved limits."
-keywords: ["payments", "Agent Pay", "card payments", "settlement"]
+description: "See how buyers approve checkout, how AIR uses Visa Intelligent Commerce for supported Visa payments, and what an Agent API checkout token allows."
+keywords: ["payments", "Visa Intelligent Commerce", "VIC", "tokenization", "checkout", "settlement"]
 ---
 
-Pay is the fourth stage of the Agent Buy purchase journey. By the time a payment takes place, your agent has presented the user's proof and received the merchant's offer.
+AIR uses [Visa Intelligent Commerce (VIC)](https://developer.visa.com/docs/visa-intelligent-commerce) for supported Visa card payments in Beta. The buyer confirms each purchase. A licensed payment partner handles authorization and settlement through the merchant's checkout. AIR does not hold the funds or settle the payment.
 
-Payment is a separate step with its own approval. It runs through the merchant's checkout and a licensed payment partner, not through the Agent APIs.
+## How the buyer approves checkout
 
-## Identity and payment remain separate
+1. **Grant checkout access.** When connecting an agent through AIR Agent MCP, the user can approve the optional `commerce.checkout` scope. If the user skips it, the agent directs them to the merchant's checkout page to pay.
+2. **Approve an amount.** For agent checkout, the user opens the link the agent provides, adds a card if needed, and approves the order total or a spending limit with a passkey.
+3. **Confirm the order.** The agent completes checkout only after the user confirms the exact purchase. If the price or other terms change before payment, the agent asks for confirmation again.
 
-The Agent APIs delegate identity access only. An agent binding does not grant wallet signing, a spending mandate, or access to the user's assets. A checkout token identifies the user to the merchant. It does not authorize an order or payment.
+For the buyer's view, see [Buy a product directly](/buyers/buy-directly). In the planned [intent flow](/buyers/buy-with-an-intent), selecting a sealed offer locks the terms. Payment still requires a separate checkout.
 
-This separation is deliberate. Because the binding holds no payment authority, a compromised identity binding cannot authorize a payment on its own.
+## Checkout tokens and payment tokens
 
-## AIR Agent Pay
+These tokens serve different purposes. Keep them separate in your integration.
 
-AIR Agent Pay is the payment component of the commerce journey. It is designed around three parts:
-
-| Part | Role |
+| Token | Purpose |
 | --- | --- |
-| **Signed mandate and payment policy** | Records what the user allows: merchant restrictions, transaction caps, and expiry. See [Spending limits](/agent-builders/spending-limits). |
-| **Tokenized card payments** | Allow the agent to pay with the user's existing cards through supported payment partners. |
-| **Licensed payment partners** | Provide authorization and settlement through existing payment rails. AIR does not hold the funds or settle the payment. |
+| **Merchant checkout token** | The Agent APIs issue this token to identify the user to a specific merchant. It carries no payment authority. |
+| **Visa payment token** | For supported Visa purchases, VIC uses a token in place of the card number. The agent can complete the approved checkout without seeing the card number. |
 
-The signed mandate and tokenized card payments are described capabilities. Their enforcement details are not yet documented, and they are separate from the current Agent APIs.
+When you call the Agent APIs directly, `commerce.checkout` lets your backend [request a checkout token](/agent-builders/how-it-works#5-hand-off-to-checkout). The merchant and its payment partner still handle payment approval. Never treat a verified proof or a checkout token as confirmation of a purchase.
 
-Availability, markets, and terms are confirmed at scoping. Contact the AIR team through [air3.com/partner-with-us](https://air3.com/partner-with-us).
+## Spending limits and availability
 
-## How payment follows checkout
+An identity binding grants no wallet signing authority. The Agent APIs do not enforce spending caps, merchant restrictions, or mandate expiry. If you manage your own payment flow, enforce those rules in that flow. See [Spending limits](/agent-builders/spending-limits).
 
-1. Your agent presents the user's proof, the merchant verifies it, and the merchant returns its offer.
-2. If the user approved `commerce.checkout`, your agent delivers a checkout token to the merchant. See [How it works ?](/agent-builders/how-it-works#5-hand-off-to-checkout).
-3. The merchant runs its own order and payment approval with the user.
-4. A licensed payment partner authorizes and settles the payment.
-
-The Intent Network flow is planned and not live. In that flow, the buyer's budget stays private with the buyer's agent, which evaluates offers against it. Accepting an offer closes the request and does not initiate a payment: the buyer pays through the selected merchant's checkout. See [How it works ?](/overview/how-it-works).
+Card support varies by market and merchant. [Talk to the AIR team](https://air3.com/partner-with-us) about availability for your integration.
 
 ## Next steps
 

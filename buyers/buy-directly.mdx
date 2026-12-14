@@ -15,7 +15,7 @@ To have merchants bring offers to you instead, see [Buy with an intent](/buyers/
 | --- | --- | --- |
 | Connect | Sign in and approve the agent, once. | Receives the permissions you approved. |
 | Find the product | Say what you want, or share a product page link. | Searches supported merchants and shows you what it found. |
-| Check it can go through | Answer one message with the details it needs. | Checks the store is open, your card, and your spending limit. |
+| Check order details | Answer one message with the details it needs. | Checks store hours, whether you have a saved card, and your spending limit. |
 | Review the checkout | Read the summary. | Opens a checkout with the merchant and shows you the total. |
 | Approve and confirm | Approve the amount with your passkey, then confirm. | Completes the checkout. |
 | After the purchase | Ask for updates. | Reports the order status. |
@@ -26,7 +26,7 @@ This walkthrough follows one purchase: wireless earbuds as a gift. Each step sho
 
 <Steps>
   <Step title="Connect your agent">
-    Add AIR Agent MCP to the agent you already use, sign in with your AIR account, and approve what the agent can do. To let your agent check out for you, keep the checkout permission ticked. You do this once for each agent.
+    Add AIR Agent MCP to the agent you already use, sign in with your AIR account, and approve what the agent can do. To let your agent check out for you, approve checkout permission. You do this once for each agent.
 
     See [Connect your agent](/buyers/connect-your-agent).
   </Step>
@@ -65,7 +65,7 @@ This walkthrough follows one purchase: wireless earbuds as a gift. Each step sho
     Your agent shows you the summary: the items, the total and currency, and how and when the order arrives. Nothing is paid at this point. If something looks wrong, ask your agent to change it or stop.
   </Step>
   <Step title="Approve the amount and confirm">
-    Your agent gives you a link to approve the amount with your passkey, either your spending limit or the order total. If you have no card saved yet, you add one on that page. Open the link on your own device, approve, and tell your agent you're done.
+    Your agent gives you a link to approve the amount with your passkey, either your spending limit or the order total. Open the link on your own device, add a card if needed, approve the amount, and tell your agent you're done.
 
     Your agent then asks you to confirm the exact purchase, and pays only after you do. If anything changes, it asks you again.
 
@@ -73,7 +73,7 @@ This walkthrough follows one purchase: wireless earbuds as a gift. Each step sho
     Yes, place the order.
     ```
 
-    Your agent never asks for, sees, or types your card number or security code.
+    AIR uses Visa Intelligent Commerce for supported Visa payments. Your agent never asks for, sees, or types your card number or security code. See [How payments work](/buyers/buy-with-your-agent#how-payments-work).
 
     <Note>
       If you didn't approve the checkout permission, your agent can't pay for you. It gives you the merchant's checkout page and the total instead, and you pay there yourself.

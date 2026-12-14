@@ -92,12 +92,7 @@ export const IntentHero = () => {
       ? "Waiting for offers"
       : offers + (offers === 1 ? " sealed offer" : " sealed offers");
 
-  const lock = (
-    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.75" />
-      <path d="M5.5 7.25V5.4a2.5 2.5 0 0 1 5 0v1.85" />
-    </svg>
-  );
+  const lock = <span className="in-hero-lock" />;
 
   return (
     <div className="in-hero-example">

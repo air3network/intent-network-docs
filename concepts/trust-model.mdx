@@ -40,6 +40,12 @@ Each answer is independent. Holding one does not imply another:
 
 A valid agent key does not prove eligibility. A verified gold tier does not authorize a purchase. A checkout token identifies the user but does not authorize payment. See [Delegation and mandates](/concepts/delegation-and-mandates).
 
+## Payment security
+
+Checkout permission lets the buyer's agent complete a purchase only after the buyer approves an amount with a passkey and confirms the exact order. If the terms change before payment, the agent asks for confirmation again. Without checkout permission, the buyer pays on the merchant's checkout page.
+
+For supported Visa payments, AIR uses Visa Intelligent Commerce (VIC). A payment token stands in for the card number, which the agent never sees. The merchant's checkout and a licensed payment partner handle the transaction. See [Payments overview](/agent-builders/payments/overview).
+
 ## Verification in both directions
 
 Trust applies in both directions, and each side verifies the other before anything is agreed. When an agent approaches a merchant directly, the exchange follows this pattern:

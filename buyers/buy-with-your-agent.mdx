@@ -4,7 +4,7 @@ description: "Choose how your agent buys for you: buy a specific product directl
 keywords: ["buy", "direct buy", "intent", "sealed offers", "checkout", "buyers"]
 ---
 
-Your agent can buy for you in two ways. Either way, your agent finds and compares the options, and you make every decision.
+You can buy directly from supported merchants in Beta. Buying with an intent will be available when the [public board and sealed offers launch](/overview/availability).
 
 <CardGroup cols={2}>
   <Card title="Buy a product directly" icon="bag-shopping" href="/buyers/buy-directly">
@@ -25,13 +25,36 @@ Your agent can buy for you in two ways. Either way, your agent finds and compare
 | **How long it takes** | Minutes | Minutes or hours, while offers arrive |
 | **Best for** | A specific item you can name | Local orders, services, and purchases where price, timing, or terms matter most |
 
-## What both have in common
+## How payments work
 
-- You approve every payment. Your agent pays only after you confirm the exact purchase.
-- You approve the amount with your passkey on a page your agent links to. Your agent never asks for, sees, or types your card number.
-- Without the checkout permission, your agent gives you the merchant's checkout page, and you pay there yourself.
+You decide who completes checkout when you [connect your agent](/buyers/connect-your-agent). If you skip checkout permission, your agent sends you to the merchant's checkout page to pay.
 
-To set up your agent first, see [Connect your agent](/buyers/connect-your-agent).
+If you give your agent checkout permission, you still approve each purchase in two steps.
+
+1. **Approve the amount.** Open the page your agent links to. Add a card if needed, then use your passkey to approve the order total or your spending limit.
+2. **Confirm the purchase.** Review the merchant, items, and total. Your agent completes checkout only after you confirm that exact order.
+
+AIR uses Visa Intelligent Commerce (VIC) for supported Visa payments. Your agent never sees your card number.
+
+## Payment and security questions
+
+<AccordionGroup>
+  <Accordion title="Can my agent see my card details?">
+    Your agent can check whether you have a saved card. It never asks for, sees, or types your card number or security code. Keep those details out of the chat.
+  </Accordion>
+  <Accordion title="Can my agent spend money without my approval?">
+    No. Connecting your agent, setting a spending limit, or selecting an offer does not authorize a purchase. You confirm each order separately.
+  </Accordion>
+  <Accordion title="How are payments processed?">
+    The purchase goes through the merchant's checkout. For supported Visa payments, Visa Intelligent Commerce uses a payment token in place of your card number. A licensed payment partner handles authorization and settlement.
+  </Accordion>
+  <Accordion title="What happens if the price changes after I approve?">
+    If the price or any other checkout detail changes before payment, your agent asks you to confirm the updated order. You can stop the purchase.
+  </Accordion>
+  <Accordion title="What happens if I revoke my agent's access?">
+    [Revoking access](/buyers/revoke-an-agent) stops new requests to AIR from that agent. Completed purchases still stand. Contact the merchant for returns or refunds.
+  </Accordion>
+</AccordionGroup>
 
 ## Next steps
 

@@ -7,6 +7,7 @@ keywords: ["connect", "AIR Agent MCP", "AIR Agent Console", "buyers", "sign in",
 import ChatGPTSteps from "/snippets/connect/chatgpt.mdx";
 import ClaudeSteps from "/snippets/connect/claude.mdx";
 import GrokBotSteps from "/snippets/connect/grok-bot.mdx";
+import MindsSteps from "/snippets/connect/minds.mdx";
 import MuseSteps from "/snippets/connect/muse.mdx";
 import OtherAgentsSteps from "/snippets/connect/other-agents.mdx";
 
@@ -33,35 +34,40 @@ You need:
 Follow the steps for your agent.
 
 <Tabs>
-  <Tab title="ChatGPT">
-    <ChatGPTSteps />
-  </Tab>
-  <Tab title="Grok Bot">
+  <Tab title="Grok Bot" icon="/images/grok-bot.png">
     <GrokBotSteps />
   </Tab>
-  <Tab title="Muse">
+  <Tab title="Muse" icon="/images/muse.svg">
     <MuseSteps />
   </Tab>
-  <Tab title="Claude">
+   <Tab title="Minds" icon="/images/minds.svg">
+    <MindsSteps />
+  </Tab>
+  <Tab title="Claude" icon="/images/claude.svg">
     <ClaudeSteps />
   </Tab>
-  <Tab title="Other agents">
+  <Tab title="ChatGPT" icon="/images/chatgpt.svg">
+    <ChatGPTSteps />
+  </Tab>
+  <Tab title="Other agents" icon="plug">
     <OtherAgentsSteps />
   </Tab>
 </Tabs>
 
 ## What you approve
 
-When you select the sign-in card, the [AIR Agent Console](https://agents.air3.com) shows who is asking and exactly which permissions the agent will get. You approve or deny the whole request.
+When you select the sign-in card, the [AIR Agent Console](https://agents.air3.com) shows who is asking and which permissions the agent wants. You can leave out checkout before you approve the request, or deny the request entirely.
 
 | Permission | What it lets your agent do | Your choice |
 | --- | --- | --- |
 | Confirm who you are | Know which AIR account it acts for. | Always included |
 | See which credentials you hold | List the credentials in your AIR account, such as a membership. | Always included |
 | Verify your credentials | Share a proof from a credential, such as a membership tier, after you agree to each one. | Always included |
-| Check out purchases for you | Complete a checkout after you confirm the exact purchase. | Optional. You can untick it. |
+| Check out purchases for you | Complete a checkout after you confirm the exact purchase. | Optional |
 
-If you untick the checkout permission, your agent cannot complete a checkout for you. To add the permission later, connect the agent again and approve it.
+If you skip checkout permission, you pay on the merchant's checkout page. To add it later, reconnect your agent and approve the permission.
+
+Even with checkout permission, you approve the amount with your passkey and confirm the exact purchase. AIR uses Visa Intelligent Commerce for supported Visa payments. [See how payments work](/buyers/buy-with-your-agent#how-payments-work).
 
 <Warning>
   Approve a request only if you just started it yourself. The console labels an agent's name as not verified by AIR, because the agent reports its own name.
