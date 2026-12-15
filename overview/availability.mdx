@@ -22,6 +22,27 @@ Use this page as the reference for what is live, what is in progress, and what i
 | **Intent Network**: the public board and sealed offers | Not live | Public-board discovery and sealed offers are planned capabilities. |
 | **Buyer and merchant agent skills** | Not live | |
 
+## Limits and retries
+
+| Limit | Value |
+| --- | --- |
+| **Rate limit** | 60 requests per minute for each AIR user. Over the limit, the server returns HTTP 429 with the code `RATE_LIMITED` and a `Retry-After` header. |
+| **Tool call duration** | Most tool calls finish within 30 seconds. Tools that wait for a result, such as a payment settling, can take longer, depending on the `maxWaitSeconds` you send. Keep `maxWaitSeconds` at 50 or below. |
+| **Client timeout** | Set it to at least 60 seconds. |
+| **Idle connections** | Closed after 60 seconds with no data. |
+| **Request size** | 4 MB at most. |
+
+When a request fails:
+
+- **HTTP 429:** wait for the number of seconds in `Retry-After`, then retry.
+- **HTTP 401:** refresh the access token, then retry.
+- **A failed read:** safe to retry.
+- **A payment or other write that timed out:** check its status before you try again, because it may have gone through.
+- **A tool that takes a `requestId`:** reuse the same one when you retry, so the action can't happen twice.
+
+The server never repeats a payment by itself.
+
+
 ## Payments
 
 Buyers with Beta access can [buy directly](/buyers/buy-directly) or [post a buy intent](/buyers/buy-with-an-intent) from supported merchants. Card availability varies by market and merchant.
